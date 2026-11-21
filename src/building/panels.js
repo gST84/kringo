@@ -22,6 +22,7 @@ import { alignItems, alignSelection, ALIGN_MODES } from './align.js';
 let alignGap = null; // fixed spacing (cm) for distributing, or null = spread evenly between the outer ones
 import { allPresets, deleteRoomPreset, INFLUENCES, isCustomPreset, NORMAL, presetInfl, presetOf, roomArea, roomPolygon, saveRoomPreset } from './rooms.js';
 import { generateInfluences, influenceRows } from './influences.js';
+import { floorHeatSection, heatLossDialog, openingHeatSection, roofHeatSection, roomHeatSection, wallHeatSection, wallsHeatSection } from './heatui.js';
 import { cableTotals, generateTraces, symbolHeight, traceCfg, TRACE_FIELDS, traceKey } from './traces.js';
 
 const inp = (value, commit, { type = 'text', key, placeholder, list, step } = {}) => {
@@ -331,6 +332,10 @@ export function buildingProps(app, plan) {
           for (const g of setGroupCircuit(b, f, s.id, v, undefined, app.lib)) done.add(g.id);
         }
       }), 'mcirc')) : null,
+      (() => {
+        const walls = f.walls.filter((w) => app.sel.has('W:' + w.id) && w.kind !== 'divider');
+        return walls.length > 1 ? wallsHeatSection(app, walls) : null;
+      })(),
       alignBlock(app, f),
       h('div', { class: 'btnrow' },
         h('button', { onclick: () => plan.rotate() }, '⟳ Draaien (R)'),
@@ -364,7 +369,8 @@ export function buildingProps(app, plan) {
             onclick: () => set(() => { w.cx = Math.round(((w.x1 + w.x2) / 2 + g.n[0] * g.len / 4) * 10) / 10; w.cy = Math.round(((w.y1 + w.y2) / 2 + g.n[1] * g.len / 4) * 10) / 10; }),
           }, '◠ Buigen'),
         del),
-      h('p', { class: 'hint' }, w.cx != null ? 'Sleep de hoekpunten om te verlengen, het ronde middelpunt om te buigen.' : 'Sleep de hoekpunten om te verlengen, het middelpunt om de muur evenwijdig te verschuiven (blijft recht).'))];
+      h('p', { class: 'hint' }, w.cx != null ? 'Sleep de hoekpunten om te verlengen, het ronde middelpunt om te buigen.' : 'Sleep de hoekpunten om te verlengen, het middelpunt om de muur evenwijdig te verschuiven (blijft recht).')),
+    div ? null : wallHeatSection(app, w)].filter(Boolean);
   }
   if (kind === 'O') {
     const o = f.openings.find((x) => x.id === id);
@@ -383,7 +389,8 @@ export function buildingProps(app, plan) {
         leaf || o.type === 'garage' ? h('button', { onclick: () => set(() => { o.side = o.side === -1 ? 1 : -1; }) }, leaf ? '⇅ Draairichting' : '⇅ Binnenkant') : null,
         leaf && o.type === 'door' ? h('button', { onclick: () => set(() => { o.hinge = o.hinge === 'r' ? 'l' : 'r'; }) }, '⇆ Scharnierzijde') : null,
         h('button', { class: 'danger', onclick: () => plan.deleteSelection() }, 'Verwijderen')),
-      h('p', { class: 'hint' }, 'Verslepen schuift de opening langs de muur; sleep de blokjes aan de uiteinden om de breedte te wijzigen.'))];
+      h('p', { class: 'hint' }, 'Verslepen schuift de opening langs de muur; sleep de blokjes aan de uiteinden om de breedte te wijzigen.')),
+    o.type === 'passage' ? null : openingHeatSection(app, o, f.walls.find((x) => x.id === o.wall))].filter(Boolean);
   }
   if (kind === 'S') {
     const st = f.stairs.find((x) => x.id === id);
@@ -434,7 +441,8 @@ export function buildingProps(app, plan) {
           h('button', { onclick: () => plan.rotate() }, '⟳ 90° (R)'), del),
         h('p', { class: 'hint' }, pitched
           ? 'De nok loopt langs de lange zijde; de pijlen wijzen van de nok naar de dakgoot. Bij een lessenaarsdak loopt het dak af naar de onderste zijde (draai met R of Omdraaien).'
-          : 'De pijl wijst in de richting van het afschot, naar de afvoer (draai met R of Omdraaien).'))];
+          : 'De pijl wijst in de richting van het afschot, naar de afvoer (draai met R of Omdraaien).')),
+      roofHeatSection(app, st)];
     }
     if (isCabinet(st)) {
       return [section(CABINETS[st.kind],
@@ -764,6 +772,9 @@ function floorProps(app, plan) {
         h('div', { class: 'btnrow' },
           h('button', { class: 'primary', onclick: () => heatingDialog(app) }, '♨ Genereren…'),
           h('button', { onclick: () => plan.setTool('pipe', { key: 'pipe' }) }, '✎ Buis tekenen'))) : null,
+      disc === 'vv' || disc === 'cv' ? section('Warmteverlies',
+        h('p', { class: 'hint' }, t('Warmteverlies per ruimte en het voorstel voor de warmtepomp; de opbouw van muren, ramen en daken kies je op de plattegrond.')),
+        h('div', { class: 'btnrow' }, h('button', { onclick: () => heatLossDialog(app) }, '♨ Warmteverlies…'))) : null,
       section('Sneltoetsen', h('p', { class: 'hint keys' },
         disc === 'elec' ? 'M maatlijn · L koppelen · R draaien · Del verwijderen · Ctrl+C / X / V / D · rechtsklik = menu · Ctrl+Z / Y · F passend · Alt: niet tegen muur'
           : 'M maatlijn · R draaien · Del verwijderen · Ctrl+C / X / V / D · rechtsklik = menu · Ctrl+Z / Y · F passend · Alt: niet tegen muur')),
@@ -800,6 +811,7 @@ function floorProps(app, plan) {
           },
         }, `${info.icon} ${t(info.label)}${pl ? '' : ' ＋'}`);
       }))),
+    floorHeatSection(app),
     ...backgroundSection(app, plan),
     section('Sneltoetsen', h('p', { class: 'hint keys' },
       'W muur (cijfers + Enter = lengte in cm) · A gebogen muur · D deur · N raam · M maatlijn · T ruimtenaam · L koppelen · R draaien · Del verwijderen · Ctrl+C / X / V / D · rechtsklik = menu · Ctrl+Z / Y · F passend · Alt: zonder raster / niet tegen muur')),
@@ -857,6 +869,7 @@ function roomProps(app, plan, r) {
       chk(r.pub, (v) => set(() => { r.pub = v; }), 'Publiek toegankelijke ruimte', 'rpub'),
       h('p', { class: 'hint' }, r.seed ? 'De omtrek volgt de muren automatisch. Sleep het label om het te verplaatsen.' : 'Hoeken op een muurhoek volgen de muur; sleep de blauwe bolletjes om de vorm aan te passen.')),
     heatSection(app, r),
+    roomHeatSection(app, r),
     section('Uitwendige invloeden',
       h('p', { class: 'hint' }, 'Klap een code open en klik de klassen aan (meerdere mogelijk). Afwijkend van een normaal lokaal = gemarkeerd; die codes staan ook op het plan.'),
       h('div', { class: 'infl' }, rows),

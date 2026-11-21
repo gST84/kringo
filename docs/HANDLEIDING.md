@@ -22,6 +22,7 @@ Kringo tekent elektrische installaties in de browser, met twee apps: **🏠 Krin
    - [H. Kabeltrace en kabellengtes](#h-kabeltrace-en-kabellengtes)
    - [I. Vloerverwarming](#i-vloerverwarming)
    - [J. Ventilatiedebieten](#j-ventilatiedebieten)
+   - [K. Warmteverlies en warmtepomp](#k-warmteverlies-en-warmtepomp)
 7. [Besturing: stuurkast](#7-besturing-stuurkast)
 8. [Besturing: hydraulica en pneumatica](#8-besturing-hydraulica-en-pneumatica)
 9. [Besturing: koelcircuits van machines](#9-besturing-koelcircuits-van-machines)
@@ -365,6 +366,23 @@ Kringo berekent de nodige ventilatiedebieten van een woning volgens **NBN D 50-0
 10. **Op het plan zetten** plaatst onder de naam van elke ruimte een label *T 133 m³/h* (blauw) of *A 133 m³/h* (oranje) en naast elk ventiel zijn inregelwaarde met een verwijslijn, bij systeem C en D een groene pijl met het debiet door elke deur (↕ bij de trap) en bij systeem C het roosterdebiet bij elk raam, op het ventilatieplan van de verdieping (gemaakt als het nog niet bestaat). Je kunt de labels verslepen; **opnieuw plaatsen** werkt de debieten bij en houdt hun plaats (ook als je een ventiel verplaatst). **CSV exporteren** geeft de tabel voor Excel.
 
 De berekening is een hulp bij het ontwerp: controleer de waarden en de EPB-eisen van het project.
+
+### K. Warmteverlies en warmtepomp
+
+Kringo berekent het warmteverlies per ruimte (vereenvoudigd volgens **NBN EN 12831**) en stelt daaruit het vermogen van een warmtepomp voor.
+
+1. **Opbouw kiezen.** Klik op de plattegrond een muur, raam, deur of dak aan: in het paneel staat **Opbouw (warmteverlies)**. Kies een opbouw of **＋ Nieuwe opbouw…**; zonder keuze geldt de **standaardopbouw** voor dat soort element (buitenmuren, binnenmuren, ramen, buitendeuren, binnendeuren, hellend en plat dak). Selecteer je meerdere muren, dan geef je ze in één keer dezelfde opbouw.
+2. **Opbouw bewerken** (✎ Opbouw…): de lagen van binnen naar buiten, elk met een materiaal (gevelsteen, snelbouwsteen, Porotherm, cellenbeton, beton, PIR/PUR, EPS, XPS, minerale wol, cellulose, houtvezel, pleister, gipskarton, chape, tegels, luchtspouw …) en een dikte. Kringo neemt de standaard λ-waarde; vul je eigen λ in (bv. van de fabrikant) en die geldt. Je ziet per laag de R-waarde, de overgangsweerstanden Rsi en Rse, de totale dikte en de **U-waarde**. Een raam of deur heeft rechtstreeks een Uw / Ud. Een opbouw wordt gedeeld: wijzig je hem, dan geldt dat voor alle elementen die hem gebruiken (**Kopie maken** voor een variant). Is de getekende muur dunner of dikker dan de opbouw, dan zet **Muurdikte → … cm** ze gelijk.
+3. **Vloeren.** In het paneel van de plattegrond (niets geselecteerd) kies je de **vloeropbouw van de verdieping** en de **vrije hoogte** van de ruimtes; per ruimte kun je beide overschrijven. Het gelijkvloers ligt standaard op de grond; daarboven zoekt Kringo per stukje vloer de ruimte eronder (of buitenlucht). Bij **Onder de vloer** kies je eventueel zelf: grond, buitenlucht of onverwarmd (kelder, kruipruimte).
+4. **Plafonds en daken.** Boven een ruimte zoekt Kringo de ruimte erboven (de vloeropbouw van die verdieping). Is er niets, dan telt het dak: het **plat of schuin dak**-symbool dat de ruimte bedekt (op dezelfde of een hogere verdieping), bij een schuin dak over de schuine oppervlakte (helling); zonder dak-symbool de standaardopbouw van het hellend dak.
+5. **Ruimtes.** In het paneel van een ruimte, blok **Warmteverlies**: verwarmd of niet en de **ontwerptemperatuur** (standaard woonkamer en keuken 20 °C, slaapkamer, WC, hal en wasplaats 18 °C, badkamer 24 °C; berging, garage en technische ruimte onverwarmd, geschat halfweg tussen buiten en 20 °C). Een terras- of buitenruimte geldt als buiten. Daaronder het berekende verlies in W en W/m².
+6. **Berekening.** Klik bovenaan op **Warmteverlies** (op de plattegrond; ook in het paneel van de plattegrond, een ruimte en de CV- en vloerverwarmingsplannen). Per ruimte loopt Kringo de omtrek af: elk muurstuk krijgt wat er aan de andere kant ligt (buiten, een andere ruimte, onverwarmd), de ramen en deuren in dat muurstuk worden van de muuroppervlakte afgetrokken met hun eigen U-waarde. Verlies = oppervlakte × U × temperatuurverschil; naar buiten, de grond en onverwarmde ruimtes komt de **toeslag voor koudebruggen** ΔU erbij; naar de grond rekent Kringo met de gemiddelde jaartemperatuur (× 1,45). Naar een warmere ruimte telt geen winst.
+7. **Ventilatie.** De debieten komen uit **Ventilatie** (sectie J), met het gekozen systeem: bij **D** komt de toevoerlucht binnen na de warmtewisselaar (rendement WTW, standaard 85 %), bij A, B en C koud. Afvoerruimtes krijgen lucht uit de andere ruimtes (op 20 °C), dus enkel een warmere ruimte zoals de badkamer heeft daar verlies. **Infiltratie** volgt uit de luchtdichtheid n50 voor ruimtes met een buitengevel.
+8. **Instellingen**: ontwerp-buitentemperatuur (Ukkel −7 °C), gemiddelde jaartemperatuur, n50, toeslag koudebruggen, opwarmtoeslag (W/m² na nachtverlaging) en de standaard vrije hoogte. Klik een ruimte in de tabel aan voor de details per element (oppervlakte, U, ΔT, verlies).
+9. **Warmtepomp.** Het warmteverlies van de woning = transmissie naar buiten, de grond en onverwarmde ruimtes + ventilatie en infiltratie (+ opwarmtoeslag). Daarbij komt eventueel **sanitair warm water** (aantal personen × 0,25 kW) en een **marge**; Kringo rondt af naar een gangbaar vermogen (3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16 kW …). Kies een toestel dat dat vermogen levert **bij de ontwerp-buitentemperatuur en de aanvoertemperatuur van je afgifte** (bv. 35 °C voor vloerverwarming), niet het nominale vermogen bij A7/W35. Ruimtes boven 70 W/m² worden gemeld: vloerverwarming alleen haalt dat mogelijk niet.
+10. **CSV exporteren** geeft alle elementen per ruimte voor Excel.
+
+Dit is een vereenvoudigde berekening voor een eerste keuze; laat de definitieve dimensionering nakijken door een studiebureau of installateur.
 
 ## 7. Besturing: stuurkast
 

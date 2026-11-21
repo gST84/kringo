@@ -3,6 +3,7 @@ import { boot } from '../shell.js';
 import { AREI } from '../building/arei.js';
 import { PlanEditor } from '../building/editor.js';
 import { buildingLeftPanel, buildingProps, cablesDialog, circuitOptions, circuitsDialog, domoticsDialog, generateDialog, heatingDialog, influencesDialog, ventDialog } from '../building/panels.js';
+import { heatLossDialog } from '../building/heatui.js';
 import { HVAC } from '../building/hvac.js';
 import { DISCS, planTitle, plansOf, FURNITURE } from '../building/model.js';
 import { guessPreset, newRoom, presetInfl, presetOf, syncPresets } from '../building/rooms.js';
@@ -46,6 +47,7 @@ boot({
     (menuBtns.cables = btn('Kabels', 'Kabeltrace op het grondplan en kabellengtes per type', () => cablesDialog(app))),
     (menuBtns.vent = btn('Ventilatie', 'Nodige ventilatiedebieten per ruimte berekenen en op het plan zetten', () => ventDialog(app))),
     (menuBtns.heating = btn('Vloerverwarming', 'Vloerverwarming genereren voor de verdieping; kringen per collector met hun lengte', () => heatingDialog(app))),
+    (menuBtns.heatloss = btn('Warmteverlies', 'Warmteverlies per ruimte (opbouw van muren, ramen, vloeren en daken) en het vermogen van de warmtepomp', () => heatLossDialog(app))),
     (menuBtns.eendraad = btn('Eendraadschema', 'Eendraadschema genereren uit de plattegronden', () => generateDialog(app))),
   ],
   // floor plans and single-line sheets in one list, grouped
@@ -131,6 +133,8 @@ boot({
       for (const k of ['circuits', 'domotics', 'influences', 'cables', 'eendraad']) if (menuBtns[k]) menuBtns[k].hidden = !onPlan || disc !== 'elec';
       if (menuBtns.heating) menuBtns.heating.hidden = !onPlan || disc !== 'vv';
       if (menuBtns.vent) menuBtns.vent.hidden = !onPlan || disc !== 'vent';
+      // heat loss: on the floor plan itself (walls, windows and roofs get their build-up there)
+      if (menuBtns.heatloss) menuBtns.heatloss.hidden = !onPlan || !!disc;
       if (!plan.toolAllowed(plan.tool, { type: plan.openingType, media: plan.openingMedia })) plan.setTool('select');
     };
     app.on('layer', syncLayer);
