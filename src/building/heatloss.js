@@ -208,6 +208,18 @@ function wallAtFace(floor, x, y) {
 const OUTSIDE_PRESETS = new Set(['outside', 'terrace']);
 const OUT = 'out', GROUND = 'ground', UNHEATED = 'unheated';
 
+/** The room at a point on another storey; a point over a wall there takes the nearest room (rooms end at the wall face). */
+function roomNear(floor, x, y) {
+  const r = roomAt(floor, x, y)?.room;
+  if (r) return r;
+  for (const d of [15, 30, 50]) for (let k = 0; k < 8; k++) {
+    const a = (k * Math.PI) / 4;
+    const n = roomAt(floor, x + d * Math.cos(a), y + d * Math.sin(a))?.room;
+    if (n) return n;
+  }
+  return null;
+}
+
 /**
  * Heat loss of every room and of the dwelling:
  * { rooms: [{ floor, room, name, area, vol, temp, heated, parts: [{ label, to, toName, area, u, dt, phi }], trans, transExt,
@@ -315,11 +327,11 @@ export function heatLoss(b) {
         if (ownFloor && ownFloor !== 'auto') tally(down, ownFloor, { nb: ownFloor });
         else if (!below) tally(down, GROUND, { nb: GROUND });
         else {
-          const r = roomAt(below, x, y)?.room;
+          const r = roomNear(below, x, y);
           tally(down, r ? r.id : OUT, { nb: r || OUT });
         }
         // above
-        const ra = above ? roomAt(above, x, y)?.room : null;
+        const ra = above ? roomNear(above, x, y) : null;
         if (ra) tally(up, ra.id, { nb: ra, prof: floorProfile(b, above, ra) });
         else {
           const roof = roofs.find((st) => inBox(st, x, y));
@@ -332,7 +344,7 @@ export function heatLoss(b) {
         for (const e of down.values()) add(fp?.name || t('Vloer'), fp, (area * e.n) / cells, e.nb);
         for (const e of up.values()) add(e.prof?.name || t('Plafond'), e.prof, ((area * e.n) / cells) * (e.extra || 1), e.nb);
         if (!below) exposed = true;
-        if (down.has(OUT) && below) warnings.push(t('{r} ({f}): geen ruimte eronder op {o} – gerekend als vloer boven buitenlucht.', { r: room.name || '?', f: floor.name, o: below.name }));
+        if (below && (area * (down.get(OUT)?.n || 0)) / cells >= 0.5) warnings.push(t('{r} ({f}): geen ruimte eronder op {o} – gerekend als vloer boven buitenlucht.', { r: room.name || '?', f: floor.name, o: below.name }));
       }
 
       // ---- ventilation: infiltration and the ventilation system
