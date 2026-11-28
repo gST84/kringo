@@ -348,6 +348,9 @@ function traceRoom(floor, [sx, sy]) {
         return q.map((v) => Math.round(v * 10) / 10);
       }
     }
+    // a real corner of the wall outline: a wall end, or where two wall faces cross (also at a T-junction)
+    const hit = outlineSnap(floor, [x, y], CELL * 2.5);
+    if (hit?.corner) return hit.p.map((v) => Math.round(v * 10) / 10);
     let bestC = null, bd = CELL * 2.5;
     for (const c of corners) { const d = Math.hypot(c[0] - x, c[1] - y); if (d < bd) { bd = d; bestC = c; } }
     return bestC ? [Math.round(bestC[0] * 10) / 10, Math.round(bestC[1] * 10) / 10] : [x, y];
