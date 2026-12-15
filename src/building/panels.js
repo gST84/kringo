@@ -15,6 +15,7 @@ import { HVAC_ROOT, isHydronic } from './hvac.js';
 import { SOCKET_DEFAULTS, SOCKET_MARKS } from './arei.js';
 import { clearVentLabels, flowText, placeVentLabels, VENT_GEN, VENT_SYSTEMS, VENT_TYPES, ventAirflow, ventRows } from './vent.js';
 import { geometry } from '../symbols/geom.js';
+import { ductProps, ductsDialog } from './ductui.js';
 import { allPipes, clearGenerated, collectorNames, floorCollectors, generateFloorHeating, heatCfg, HEAT_DEFAULTS, PIPE_COLORS, pipeLength, pipeRoom, roomHeat } from './heating.js';
 import { DISCS, MEDIA, newPlan, planTitle, plansOf, symDisc } from './model.js';
 import { alignItems, alignSelection, ALIGN_MODES } from './align.js';
@@ -53,7 +54,7 @@ export const circuitOptions = (b, withNone = true) => [
 export function buildingLeftPanel(app, el, { plan, editor }) {
   let tab = 'symbols';
   let filter = '';
-  const open = new Set(['Vloerverwarming', 'Grondplan', 'Doorvoeren', 'Aantekeningen', 'AREI', 'AREI/Verlichting', 'Technieken/CV', 'Technieken/Sanitair', 'Technieken/Afvoer', 'Technieken/Ventilatie']);
+  const open = new Set(['Vloerverwarming', 'Leidingen', 'Grondplan', 'Doorvoeren', 'Aantekeningen', 'AREI', 'AREI/Verlichting', 'Technieken/CV', 'Technieken/Sanitair', 'Technieken/Afvoer', 'Technieken/Ventilatie']);
   const render = () => {
     const tabs = h('div', { class: 'tabs inner' },
       h('button', { class: tab === 'symbols' ? 'active' : '', onclick: () => { tab = 'symbols'; render(); } }, 'Symbolen'),
@@ -70,7 +71,7 @@ export function buildingLeftPanel(app, el, { plan, editor }) {
   const paletteNodes = () => {
     const q = filter.trim().toLowerCase();
     const out = [];
-    for (const group of ['Vloerverwarming', 'Grondplan', 'Meubels en sanitair', 'Doorvoeren', 'Aantekeningen']) {
+    for (const group of ['Vloerverwarming', 'Leidingen', 'Grondplan', 'Meubels en sanitair', 'Doorvoeren', 'Aantekeningen']) {
       const disc = app.disc;
       const fits = (p) => (p.on === 'base' ? !disc : !p.on || p.on === 'any' ? true : [p.on].flat().includes(disc));
       const items = PLAN_PALETTE.filter((p) => (p.group || 'Grondplan') === group && fits(p) && (!q || t(p.label).toLowerCase().includes(q) || p.label.toLowerCase().includes(q)));
@@ -503,6 +504,7 @@ export function buildingProps(app, plan) {
     if (!sh) return [];
     if (sh.type === 'callout') return calloutProps(app, plan, sh);
     if (sh.type === 'pipe') return pipeProps(app, plan, sh);
+    if (sh.type === 'duct') return ductProps(app, plan, sh);
     const area = sh.type === 'area';
     const style = (k, v) => set(() => {
       sh[k] = v;
@@ -766,7 +768,11 @@ function floorProps(app, plan) {
           h('button', { class: 'primary', onclick: () => generateDialog(app) }, 'Eendraadschema'))) : null,
       disc === 'vent' ? section('Ventilatie',
         h('p', { class: 'hint' }, t('Bereken de nodige debieten per ruimte (NBN D 50-001) en zet ze op dit plan.')),
-        h('div', { class: 'btnrow' }, h('button', { class: 'primary', onclick: () => ventDialog(app) }, '≈ Debieten…'))) : null,
+        h('div', { class: 'btnrow' }, h('button', { class: 'primary', onclick: () => ventDialog(app) }, '≈ Debieten…')),
+        h('p', { class: 'hint' }, t('Teken de leidingen met "Leiding tekenen" (links, groep Leidingen): per leiding een diameter, de lengte wordt gemeten. Via een vloerdoorvoer ventilatie lopen ze door naar de verdieping erboven.')),
+        h('div', { class: 'btnrow' },
+          h('button', { onclick: () => plan.setTool('duct', { key: 'duct' }) }, '✎ Leiding tekenen'),
+          h('button', { onclick: () => ductsDialog(app) }, '≡ Leidingen…'))) : null,
       disc === 'vv' ? section('Vloerverwarming',
         h('p', { class: 'hint' }, t('Laat de kringen genereren voor de hele verdieping, of teken ze zelf met "Buis tekenen" (links, groep Vloerverwarming). Klik een ruimte aan voor haar legafstand en maximale lengte.')),
         h('div', { class: 'btnrow' },

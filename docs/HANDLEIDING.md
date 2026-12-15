@@ -22,6 +22,7 @@ Kringo tekent elektrische installaties in de browser, met twee apps: **🏠 Krin
    - [H. Kabeltrace en kabellengtes](#h-kabeltrace-en-kabellengtes)
    - [I. Vloerverwarming](#i-vloerverwarming)
    - [J. Ventilatiedebieten](#j-ventilatiedebieten)
+   - [J2. Ventilatieleidingen](#j2-ventilatieleidingen)
    - [K. Warmteverlies en warmtepomp](#k-warmteverlies-en-warmtepomp)
 7. [Besturing: stuurkast](#7-besturing-stuurkast)
 8. [Besturing: hydraulica en pneumatica](#8-besturing-hydraulica-en-pneumatica)
@@ -334,7 +335,7 @@ Vloerverwarming laat je **genereren** voor een hele verdieping, of je tekent ze 
 
 **Zelf tekenen**
 
-Symbolen per type: op **Vloerverwarming** de collector; op **CV** de CV-ketel, radiator, convector en ventiloconvector; op **Sanitair** tappunten koud / warm water, watermeter en warmwaterboiler; op **Afvoer** afvoerpunt en vloerputje; op **Ventilatie** de ventilatie-unit en de toevoer- en afvoerventielen.
+Symbolen per type: op **Vloerverwarming** de collector; op **CV** de CV-ketel, radiator, convector en ventiloconvector; op **Sanitair** tappunten koud / warm water, watermeter en warmwaterboiler; op **Afvoer** afvoerpunt en vloerputje; op **Ventilatie** de ventilatie-unit, de verdeelbox (collector), de dak- / geveldoorvoer en de toevoer- en afvoerventielen.
 
 1. Zet een **Collector vloerverwarming** op het plan en vul in zijn eigenschappen het **aantal uitgangen** in. Zijn naam op het plan is de omschrijving of anders VV1, VV2 …
 2. Kies links **Buis tekenen** (groep *Vloerverwarming*) en klik de punten van de buis: van de collector, door de ruimte (bv. als dubbele spiraal of meander) en terug naar de collector. **Dubbelklik**, **Enter** of de **rechtermuisknop** = klaar, **Backspace** = laatste punt terug, **Esc** = stoppen.
@@ -366,6 +367,17 @@ Kringo berekent de nodige ventilatiedebieten van een woning volgens **NBN D 50-0
 10. **Op het plan zetten** plaatst onder de naam van elke ruimte een label *T 133 m³/h* (blauw) of *A 133 m³/h* (oranje) en naast elk ventiel zijn inregelwaarde met een verwijslijn, bij systeem C en D een groene pijl met het debiet door elke deur (↕ bij de trap) en bij systeem C het roosterdebiet bij elk raam, op het ventilatieplan van de verdieping (gemaakt als het nog niet bestaat). Je kunt de labels verslepen; **opnieuw plaatsen** werkt de debieten bij en houdt hun plaats (ook als je een ventiel verplaatst). **CSV exporteren** geeft de tabel voor Excel.
 
 De berekening is een hulp bij het ontwerp: controleer de waarden en de EPB-eisen van het project.
+
+### J2. Ventilatieleidingen
+
+Op een plan **Ventilatie** teken je de kanalen van de ventilatie-unit naar de ventielen, en meet Kringo hun lengte.
+
+1. Zet de **ventilatie-unit**, eventueel een **verdeelbox (collector)**, de **ventielen** en een **dak- / geveldoorvoer** op het ventilatieplan (groep *Ventilatie* in het paneel).
+2. Kies **Leiding tekenen** (groep *Leidingen*, of **✎ Leiding tekenen** in het paneel rechts) en klik de punten. Ze springen op ventielen, de unit, de collector, een vloerdoorvoer ventilatie en de punten van andere leidingen. Een punt halverwege een andere leiding maakt een aftakking. Dubbelklik, Enter of de rechtermuisknop sluit de leiding af; Backspace haalt het laatste punt weg; Alt = vrij.
+3. Klik een leiding aan. Rechts kies je de **soort** (toevoer blauw, afvoer oranje, buitenlucht groen, uitblaas bruin) en de **diameter** (63 tot 250 mm, of een eigen maat). De volgende leiding krijgt dezelfde soort en diameter; een leiding die op een toevoer- of afvoerventiel begint, krijgt meteen die soort. Op het plan staat de leiding op schaal zo breed als haar diameter, met een label *naam · Ø · lengte*.
+4. **Lengte**: de getekende lengte, plus de verticale stukken. Begint of eindigt een leiding in een **vloerdoorvoer ventilatie**, dan loopt ze door naar de verdieping erboven: daar verschijnt de doorvoer in stippellijn, en teken je de leiding verder vanaf die doorvoer. De stijgleiding (plafondhoogte + 30 cm vloer, of de hoogte die je zelf opgeeft) telt één keer, bij de leiding op de onderste verdieping (↑ in het label; boven staat ↓). Een eigen **extra verticaal** (bv. de daling naar een plafondventiel) tel je er per leiding bij.
+5. **Debiet en luchtsnelheid**: met een ventilatie-unit op het plan rekent Kringo voor elke leiding het debiet van de ventielen erachter (gezien vanaf de unit, uit sectie J), en de luchtsnelheid. Boven 3 m/s (instelbaar) wordt de leiding gemeld met de kleinste diameter die wel volstaat. Buitenlucht- en uitblaasleidingen krijgen het debiet van de unit. Een eigen debiet kan ook.
+6. **≡ Leidingen…** toont alle leidingen van alle verdiepingen met hun lengtes, debieten en snelheden, en het **totaal per soort en diameter** (de materiaallijst). **CSV exporteren** geeft de lijst voor Excel; een klik op een rij brengt je naar de leiding.
 
 ### K. Warmteverlies en warmtepomp
 

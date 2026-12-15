@@ -161,6 +161,7 @@ boot({
       roomPoly: 'Klik de hoeken van de ruimte (hoeken op een muurhoek volgen de muur) · eerste punt, dubbelklik of Enter = sluiten · Backspace = punt terug · Esc',
       callout: 'Tekstballon: klik het punt waarnaar hij wijst, dan de plaats van de ballon · tekstvak: klik de plaats · Esc',
       text: 'Klik in een ruimte om een naam te plaatsen',
+      duct: 'Leiding tekenen: klik de punten (springen op ventielen, unit, collector, vloerdoorvoer en andere leidingen) · dubbelklik, Enter of rechtermuisknop = klaar · Backspace = punt terug · Alt = vrij · Esc',
       pipe: 'Buis tekenen: klik de punten (in een ruimte op het raster van de legafstand, haaks) · dubbelklik, Enter of rechtermuisknop = klaar · Backspace = punt terug · Alt = vrij · Esc',
       passage: 'Klik op een muur om een doorvoer te plaatsen: leidingen van dit type mogen daar door de muur',
       place: 'Klik om te plaatsen (tegen de dichtstbijzijnde muur) · R draaien · Alt = vrij plaatsen · Esc = stoppen',

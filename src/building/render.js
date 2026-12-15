@@ -8,6 +8,7 @@ import { frameSvg, shapeSvg, textSvg, SVG_STYLE } from '../schematic/render.js';
 import { geometry } from '../symbols/geom.js';
 import { colorChannels, domAddress, domKey, isDivider, isFixture, isFloorPass, floorPassMedia, isFurniture, isRoof, MEDIA, planMedia, planTitle, projectOnWall, symDisc, wallGeom, wallPath } from './model.js';
 import { consError, consLabel, hasCons } from './constraints.js';
+import { ductColor, ductLabel, DUCT_DEFAULT, isDuct } from './ducts.js';
 import { deviations, roomArea, roomColor, roomLabelPos, roomPolygon } from './rooms.js';
 
 /** Sheet millimetres per plan centimetre. */
@@ -758,6 +759,8 @@ export function planSvg(project, floorIdx, lib, opts = {}) {
   // floor passages: like wall passages only on the plan of their type (from the floor below: dashed)
   for (const st of floorPassesFromBelow(b, floorIdx)) if (floorPassMedia(st) === planMedia(disc)) s += stairSvg(st, sw, false, true);
   for (const st of floor.stairs) if (!(b.hideFurn && isFurniture(st)) && !(isFloorPass(st) && floorPassMedia(st) !== planMedia(disc))) s += stairSvg(st, sw, sel.has('S:' + st.id));
+  // ventilation ducts (ventilation plan): over the floor passages they go through
+  for (const sh of floor.shapes || []) if (isDuct(sh) && note(sh)) s += ductSvg(b, floorIdx, sh, k, sw, sel.has('P:' + sh.id), opts);
   for (const sh of floor.shapes || []) if (sh.type === 'line' && note(sh)) s += planShapeSvg(sh, k, sel.has('P:' + sh.id), opts);
   for (const d of floor.dims || []) if (note(d)) s += dimSvg(d, k, sw, sel.has('D:' + d.id), opts);
   // floor plan (not the installation plans, not on paper): the length of every wall beside it
@@ -874,11 +877,40 @@ function pipeSvg(sh, k, sw, sel, opts) {
   return s + '</g>';
 }
 
+/**
+ * A ventilation duct: a band as wide as its diameter (to scale) in the colour of its kind, a thin centre
+ * line, round ends, and a label with name, diameter and length (↑ / ↓: it goes on to another floor).
+ */
+function ductSvg(b, fi, sh, k, sw, sel, opts) {
+  if (!sh.pts?.length) return '';
+  const col = ductColor(sh);
+  const wide = Math.max((sh.dia || DUCT_DEFAULT) / 10, sw * 3);
+  const d = roundedPath(sh.pts, wide);
+  let s = `<g class="pduct${sel ? ' sel' : ''}" data-k="P:${sh.id}">`;
+  s += `<path class="pductb" d="${d}" style="stroke:${col};stroke-width:${r2(wide)}"/>`;
+  s += `<path class="pductl" d="${d}" style="stroke:${col};stroke-width:${r2(sw * 1.2)}"/>`;
+  if (!opts.print) s += `<path class="hit" d="${d}" style="fill:none;stroke-width:${r2(Math.max(wide, 3 / k))}"/>`;
+  if (sh.label !== false) {
+    const text = ductLabel(b, fi, sh);
+    let best = 0, at = sh.pts[0], ang = 0;
+    for (let i = 1; i < sh.pts.length; i++) {
+      const [ax, ay] = sh.pts[i - 1], [bx, by] = sh.pts[i];
+      const l = Math.hypot(bx - ax, by - ay);
+      if (l > best) { best = l; at = [(ax + bx) / 2, (ay + by) / 2]; ang = (Math.atan2(by - ay, bx - ax) * 180) / Math.PI; }
+    }
+    if (ang > 90) ang -= 180; else if (ang <= -90) ang += 180;
+    const w = text.length * 1.25 + 2;
+    s += `<g transform="translate(${r2(at[0])} ${r2(at[1])}) rotate(${r2(ang)}) scale(${1 / k})"><rect x="${r2(-w / 2)}" y="-1.7" width="${r2(w)}" height="3.4" rx="0.8" class="pductbox" style="stroke:${col}"/>${textSvg(0, 0, text, 2, 'middle', 'tx pducttx', ` style="fill:${col}"`)}</g>`;
+  }
+  return s + '</g>';
+}
+
 export const PLAN_STYLE = `
 .plan .walloutline polygon{fill:#000;stroke:#000;stroke-linejoin:miter}.plan .wall{fill:#9b9b9b;stroke:none}.plan .wall.inner{fill:#bdbdbd}
 .plan .gap{fill:#fff;stroke:none}.plan .stairbox{fill:#fff}.plan .roofarrow{fill:#222;stroke:none}.plan .furn line,.plan .furn rect,.plan .furn ellipse,.plan .furn polygon,.plan .furn polyline{stroke:#4b5563}.plan .furnbox{fill:#fff}.plan .furnin{fill:none}.plan .furntx{font-family:sans-serif;fill:#4b5563;stroke:none}.plan .rooftx{font-family:sans-serif;fill:#333;stroke:#fff;paint-order:stroke}
 .plan .plink{fill:none}.plan polyline{fill:none}.plan polygon.ol{stroke:#000}.plan .strip-o{stroke:#8b939c;fill:none;stroke-linecap:round;stroke-linejoin:round}.plan .strip-i{stroke:#eceff3;fill:none;stroke-linecap:round;stroke-linejoin:round}.plan .strip-led{fill:#f6b73c;stroke:#c98a0b}.plan .strip-feed{fill:#374151;stroke:none}.room{font-weight:bold}.clabel{font-weight:bold;fill:#c2410c}.croom{fill:#555}.plan .proom{stroke:#94a3b8;stroke-dasharray:2 1}.rarea{fill:#475569}.rinfl{fill:#0f766e;font-weight:bold}.cdom{fill:#7c3aed;font-weight:bold}
 .plan.under .walloutline polygon{fill:#9aa1aa;stroke:#9aa1aa}.plan.under .wall{fill:#d5d8dc}.plan.under .wall.inner{fill:#e2e4e7}.plan.under .proom{opacity:.45}.plan.under .stair,.plan.under .opening:not(:has(.passage)),.plan.under .divider{opacity:.55}
+.plan .pductb{fill:none;stroke-opacity:.3;stroke-linecap:round;stroke-linejoin:round}.plan .pductl{fill:none;stroke-linecap:round;stroke-linejoin:round}.plan .pduct.sel .pductl{filter:drop-shadow(0 0 1.5px #1f6feb)}.plan .pduct.sel .pductb{stroke-opacity:.5}.plan .pductbox{fill:#fff;stroke-width:.3}.plan .pducttx{font-weight:bold;dominant-baseline:central}
 .plan .ppipel{fill:none;stroke-linecap:round;stroke-linejoin:round}.plan .ppipe.sel .ppipel{filter:drop-shadow(0 0 1.5px #1f6feb)}.plan .pheatbox{fill:#fff;stroke:#c92a2a;stroke-width:.3}.plan .pheattx{fill:#c92a2a;font-weight:bold;dominant-baseline:central}
 .plan .ptraces{pointer-events:none}.plan .ptrace{fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:.8}.plan .ptracetx{fill:#fff;font-weight:bold;dominant-baseline:central}
 `;

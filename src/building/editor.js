@@ -10,6 +10,7 @@ import { heatCfg, nearestCollector, nextLoopName, PIPE_COLORS, roomGrid } from '
 import { floorHasCons, consLabel, restoreWalls, snapWalls, solveWalls, wallTopology } from './constraints.js';
 import { dropZeroWalls, floorPassMedia, FURNITURE, isFloorPass, isFurniture, linkGroup, nearestWall, nextNumber, planMedia, projectOnWall, rotateStair, setGroupCircuit, symDisc, wallFrame, wallGeom } from './model.js';
 import { SOCKET_DEFAULTS } from './arei.js';
+import { DUCT_DEFAULT, DUCT_KINDS, ductTargets } from './ducts.js';
 import { attachTouch } from '../touch.js';
 import { contextMenu, keyHint } from '../ui/contextMenu.js';
 import { t } from '../i18n.js';
@@ -21,9 +22,9 @@ const dist = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
 let clipboard = null;
 
 /** Tools that draw several points before they create something. */
-const POINT_TOOLS = new Set(['arcwall', 'dim', 'area', 'line', 'strip', 'calib', 'callout', 'roomPoly', 'pipe']);
+const POINT_TOOLS = new Set(['arcwall', 'dim', 'area', 'line', 'strip', 'calib', 'callout', 'roomPoly', 'pipe', 'duct']);
 /** Tools that draw an open polyline (Enter / double-click / right click = done). */
-const OPEN = new Set(['line', 'strip', 'pipe']);
+const OPEN = new Set(['line', 'strip', 'pipe', 'duct']);
 /** Tools that draw a closed polygon. */
 const POLY = new Set(['area', 'roomPoly']);
 
@@ -55,6 +56,7 @@ export const PLAN_PALETTE = [
   { key: 'floorpass-vent', on: 'vent', group: 'Doorvoeren', label: 'Vloerdoorvoer ventilatie', tool: 'stair', opts: { stair: 'floorpass', media: 'vent' }, icon: ico('<rect x="10" y="10" width="20" height="20" fill="#2f9e44" fill-opacity=".25" stroke="#2f9e44" stroke-width="1.8"/><path d="M10 10l20 20M30 10 10 30" stroke="#2f9e44" stroke-width="1.1"/><path d="M20 1v6M17 4l3-3 3 3M20 33v6M17 36l3 3 3-3" stroke-width="1.2"/>') },
   { key: 'floorpass-elec', on: 'elec', group: 'Doorvoeren', label: 'Vloerdoorvoer kabels', tool: 'stair', opts: { stair: 'floorpass', media: 'elec' }, icon: ico('<rect x="10" y="10" width="20" height="20" fill="#f08c00" fill-opacity=".25" stroke="#f08c00" stroke-width="1.8"/><path d="M10 10l20 20M30 10 10 30" stroke="#f08c00" stroke-width="1.1"/><path d="M20 1v6M17 4l3-3 3 3M20 33v6M17 36l3 3 3-3" stroke-width="1.2"/>') },
   { key: 'pipe', on: 'vv', group: 'Vloerverwarming', label: 'Buis tekenen', tool: 'pipe', icon: ico('<path d="M6 34V8h28v24H12V14h16v12H18v-6" stroke="#e03131" stroke-width="2.2"/>') },
+  { key: 'duct', on: 'vent', group: 'Leidingen', label: 'Leiding tekenen', tool: 'duct', icon: ico('<path d="M5 33V20h16V7h14" stroke="#1c7ed6" stroke-width="5" stroke-opacity=".35"/><path d="M5 33V20h16V7h14" stroke="#1c7ed6" stroke-width="1.6"/><circle cx="5" cy="33" r="3" fill="#1c7ed6" stroke="none"/>') },
   { key: 'stair', on: 'base', label: 'Trap', tool: 'stair', opts: { stair: 'straight' }, icon: ico('<rect x="12" y="3" width="16" height="34" stroke-width="1.6"/><path d="M12 10h16M12 16h16M12 22h16M12 28h16" stroke-width="1"/><path d="M20 34V6M16 10l4-4 4 4" stroke-width="1.4"/>') },
   { key: 'quarter', on: 'base', label: 'Kwartdraaitrap', tool: 'stair', opts: { stair: 'quarter' }, icon: ico('<path d="M4 4h32v12H16v20H4z" stroke-width="1.6"/><path d="M4 28h12M4 22h12M16 16L4 4M22 4v12M29 4v12" stroke-width="1"/><path d="M10 34V10h24M30 7l4 3-4 3" stroke-width="1.4"/>') },
   { key: 'spiral', on: 'base', label: 'Wenteltrap', tool: 'spiral', icon: ico('<circle cx="20" cy="20" r="16" stroke-width="1.6"/><circle cx="20" cy="20" r="3" stroke-width="1.2"/><path d="M20 17V4M23 20h13M20 23v13M17 20H4M22 18l9-9M22 22l9 9M18 22l-9 9M18 18 9 9" stroke-width="1"/>') },
@@ -269,6 +271,39 @@ export class PlanEditor {
     return q;
   }
 
+  /**
+   * Point of a ventilation duct: on a vent symbol (unit, collector, valve, terminal), in the middle of a vent
+   * floor passage (here or from the floor below), on a point of another duct, else like any line (grid,
+   * nearly straight → straight, onto a duct halfway: T-junction). Alt = free.
+   */
+  ductSnap(p, e, from) {
+    if (e?.altKey) return p.map(r2);
+    const tol = this.px(14);
+    let best = null;
+    for (const tg of ductTargets(this.b, this.app.floorIdx, this.app.lib)) {
+      const d = dist(tg.p, p);
+      if (d <= tol && (!best || d < best.d - 0.01 || (Math.abs(d - best.d) < 0.01 && tg.what !== 'duct'))) best = { d, p: tg.p };
+    }
+    if (best) return [...best.p];
+    const g = this.b.grid || 5;
+    let q = [r2(snap(p[0], g)), r2(snap(p[1], g))];
+    if (from) {
+      const dx = q[0] - from[0], dy = q[1] - from[1];
+      if (Math.abs(dx) < Math.abs(dy) * 0.14) q[0] = from[0];
+      else if (Math.abs(dy) < Math.abs(dx) * 0.14) q[1] = from[1];
+    }
+    // onto another duct between its points (a branch)
+    for (const sh of this.floor.shapes) {
+      if (sh.type !== 'duct') continue;
+      for (let i = 1; i < sh.pts.length; i++) {
+        const w = { x1: sh.pts[i - 1][0], y1: sh.pts[i - 1][1], x2: sh.pts[i][0], y2: sh.pts[i][1] };
+        const pr = projectOnWall(w, p[0], p[1]);
+        if (Math.abs(pr.d) < tol && pr.t > 0 && pr.t < pr.len) return [r2(pr.x), r2(pr.y)];
+      }
+    }
+    return q;
+  }
+
   /** Cursor position for the current tool. */
   cursorPoint(raw, e) {
     switch (this.tool) {
@@ -279,6 +314,7 @@ export class PlanEditor {
       case 'area': case 'line': case 'strip': return this.snapPoint(raw, e, this.pts[this.pts.length - 1]);
       case 'roomPoly': return this.roomSnap(raw, e).p;
       case 'pipe': return this.pipeSnap(raw, e, this.pts[this.pts.length - 1]);
+      case 'duct': return this.ductSnap(raw, e, this.pts[this.pts.length - 1]);
       default: return this.snapPoint(raw, e);
     }
   }
@@ -293,6 +329,7 @@ export class PlanEditor {
     if (['place', 'strip'].includes(tool)) return !!disc;
     if (tool === 'link') return disc === 'elec';
     if (tool === 'pipe') return disc === 'vv';
+    if (tool === 'duct') return disc === 'vent';
     if (['dim', 'area', 'line', 'callout'].includes(tool)) return true;
     return !disc; // walls, doors, stairs, rooms, room names, calibration
   }
@@ -449,6 +486,20 @@ export class PlanEditor {
         for (let i = 1; i < list.length; i++) len += dist(list[i - 1], list[i]);
         s += label(m, `${(len / 100).toFixed(2).replace('.', ',')} m${g ? ` · ${g.s} cm` : ''}`);
       }
+    } else if (this.tool === 'duct') {
+      // the duct so far, as wide as its diameter, with its length
+      const st = this.lastStyle?.duct || {};
+      const col = (DUCT_KINDS[st.kind] || DUCT_KINDS.T).color;
+      if (this.pts.length) {
+        const list = [...this.pts, m];
+        const pl = list.map((p) => p.join(',')).join(' ');
+        s += `<polyline points="${pl}" style="fill:none;stroke:${col};stroke-opacity:.35;stroke-width:${(st.dia || DUCT_DEFAULT) / 10};stroke-linejoin:round"/>`;
+        s += `<polyline points="${pl}" style="fill:none;stroke:${col};stroke-width:${sw * 1.4}"/>`;
+        let len = 0;
+        for (let i = 1; i < list.length; i++) len += dist(list[i - 1], list[i]);
+        s += label(m, `Ø${st.dia || DUCT_DEFAULT} · ${(len / 100).toFixed(2).replace('.', ',')} m`);
+      }
+      s += cursor();
     } else if ((POLY.has(this.tool) || OPEN.has(this.tool)) && this.pts.length) {
       const list = [...this.pts, m];
       s += POLY.has(this.tool)
@@ -633,7 +684,7 @@ export class PlanEditor {
       case 'wall': return this.wallClick(p, e);
       case 'arcwall': return this.arcClick(p);
       case 'dim': return this.dimClick(p);
-      case 'area': case 'line': case 'strip': case 'roomPoly': case 'pipe': return this.shapeClick(p, e);
+      case 'area': case 'line': case 'strip': case 'roomPoly': case 'pipe': case 'duct': return this.shapeClick(p, e);
       case 'room': return this.roomClick(p);
       case 'calib': return this.calibClick(p);
       case 'callout': return this.calloutClick(p);
@@ -986,7 +1037,7 @@ export class PlanEditor {
       const sh = f.shapes.find((x) => x.id === id);
       if (!sh) return;
       const i = +which;
-      const p = sh.type === 'pipe' ? this.pipeSnap(raw, e) : this.snapPoint(raw, e);
+      const p = sh.type === 'pipe' ? this.pipeSnap(raw, e) : sh.type === 'duct' ? this.ductSnap(raw, e) : this.snapPoint(raw, e);
       if (near(sh.pts[i], p, 0.01)) return;
       begin();
       sh.pts[i] = p;
@@ -1116,6 +1167,7 @@ export class PlanEditor {
     const list = this.pts.filter((p, i, a) => i === 0 || !near(p, a[i - 1], 0.01));
     if (this.tool === 'strip') { this.pts = []; this.addStrip(list); this.renderOverlay(); return; }
     if (this.tool === 'pipe') { this.pts = []; this.addPipe(list); this.renderOverlay(); return; }
+    if (this.tool === 'duct') { this.pts = []; this.addDuct(list); this.renderOverlay(); return; }
     if (this.tool === 'roomPoly') {
       // corners on wall corners keep a reference to the wall, so they follow it
       const refs = this.ptRefs || [];
@@ -1151,6 +1203,24 @@ export class PlanEditor {
       collector: col?.id || '', name: nextLoopName(b, lib, col?.id), color: PIPE_COLORS[count % PIPE_COLORS.length],
       r: g?.s || heatCfg(b).spacing,
     };
+    this.app.mutate(() => this.floor.shapes.push(sh));
+    this.app.select(['P:' + sh.id]);
+  }
+
+  /**
+   * Ventilation duct (ventilation plan): diameter and kind of the last duct; a duct starting at a supply or
+   * extract valve gets that kind.
+   */
+  addDuct(list) {
+    if (list.length < 2) return;
+    const st = this.lastStyle?.duct || {};
+    let kind = st.kind || 'T';
+    for (const p of [list[0], list.at(-1)]) {
+      const s = this.floor.symbols.find((x) => near([x.x, x.y], p, 0.5));
+      if (s?.sym === 'hvac/vent-in') kind = 'T';
+      if (s?.sym === 'hvac/vent-out') kind = 'A';
+    }
+    const sh = { id: uid('sh'), type: 'duct', pts: list, plan: this.app.layerId || undefined, dia: st.dia || DUCT_DEFAULT, kind };
     this.app.mutate(() => this.floor.shapes.push(sh));
     this.app.select(['P:' + sh.id]);
   }
@@ -1467,7 +1537,7 @@ export class PlanEditor {
       texts: disc ? [] : cb.texts,
       stairs: disc ? [] : cb.stairs,
       dims: cb.dims,
-      shapes: cb.shapes.filter((x) => x.type !== 'pipe' || disc === 'vv'),
+      shapes: cb.shapes.filter((x) => (x.type !== 'pipe' || disc === 'vv') && (x.type !== 'duct' || disc === 'vent')),
     };
     const wallIds = new Set(keep.walls.map((w) => w.id)), symIds = new Set(keep.symbols.map((x) => x.id));
     keep.openings = cb.openings.filter((o) => wallIds.has(o.wall));

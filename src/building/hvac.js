@@ -59,6 +59,12 @@ export const HVAC = [
   // Ventilatie
   def('vent-unit', 'Ventilatie-unit', VENT, 'appliance', 'vent-unit', [R(-4.5, -3.5, 9, 7, WHITE), ...fan(-1.6, 0, 1.5), T(2.2, 0.6, 'D', 1.6)],
     { wall: true, pinY: 3.5, prefix: 'W', extra: { box: true, half: 4.5 } }),
+  def('vent-collector', 'Verdeelbox ventilatie (collector)', VENT, 'hvac', 'vent-collector',
+    [R(-5, -2.2, 10, 4.4, WHITE), ...[-3.5, -1.75, 0, 1.75, 3.5].map((x) => C(x, 0.6, 0.65, { w: 0.15 })), R(-1.6, -3.6, 3.2, 1.4, WHITE), T(0, -0.5, 'VB', 1.2)],
+    { pinY: 2.2, prefix: 'W', extra: { half: 5 } }),
+  def('vent-term', 'Dak- / geveldoorvoer ventilatie', VENT, 'hvac', 'vent-term',
+    [C(0, 0, 2.2, WHITE), C(0, 0, 1.1, { w: 0.2 }), L(-2.2, 0, -1.1, 0, { w: 0.2 }), L(1.1, 0, 2.2, 0, { w: 0.2 }), L(0, -2.2, 0, -1.1, { w: 0.2 }), L(0, 1.1, 0, 2.2, { w: 0.2 })],
+    { wall: true, pinY: 2.2, prefix: 'W' }),
   def('vent-in', 'Toevoerventiel', VENT, 'hvac', 'vent-in',
     [C(0, 0, 2, WHITE), L(0, -1.4, 0, 1.2, { w: 0.25 }), P('M -0.8 0.3 L 0 1.4 L 0.8 0.3', { w: 0.25 })], { pinY: 2, prefix: 'W' }),
   def('vent-out', 'Afvoerventiel', VENT, 'hvac', 'vent-out',

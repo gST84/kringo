@@ -149,7 +149,8 @@ Een hoekpunt in `pts` kan vrij zijn (`{x, y}`) of aan de muren hangen, zodat het
 
 ```js
 dim    = { id, x1, y1, x2, y2, off }   // off = afstand van de maatlijn tot de gemeten punten, langs de normaal
-shape  = { id, type: 'area' | 'line' | 'callout' | 'pipe', pts: [[x, y], …], color, width, fill, arrow, text, plan }
+shape  = { id, type: 'area' | 'line' | 'callout' | 'pipe' | 'duct', pts: [[x, y], …], color, width, fill, arrow, text, plan }
+duct   = { …shape, type: 'duct', dia: 125, kind: 'T' | 'A' | 'ODA' | 'EHA', name, vert, flow, label }  // ventilatieleiding (src/building/ducts.js)
 text   = { id, x, y, text, size }       // size in blad-mm
 symbol = { id, sym: 'arei/socket', x, y, rot, circuit, n, props, disc, pts }  // pts: LED-strip als lijn
 link   = { id, a: <symbool-id>, b: <symbool-id> }
@@ -216,6 +217,14 @@ Drie klikken: twee meetpunten (die snappen op muurhoeken en de dagkanten van ope
 ### Vlak, lijn, pijl, LED-strip, buis
 
 Punt per punt klikken. Een vlak sluit met een klik op het eerste punt; een lijn eindigt met Enter, een dubbelklik of een rechtermuisklik. Bij vloerverwarmingsbuizen snapt elk punt op het legraster van de ruimte en loopt het haaks op het vorige punt.
+
+### Ventilatieleiding (op een ventilatieplan)
+
+Punt per punt, net als een lijn. Elk punt snapt (`ductSnap`) eerst op een ventilatiesymbool, het midden van een vloerdoorvoer ventilatie (van deze verdieping of van die eronder) of een punt van een andere leiding; anders op het raster, bijna recht → recht, of halverwege een andere leiding (aftakking).
+
+- Leidingen vormen een netwerk (`ductNetwork`): punten die samenvallen (0,5 cm), punten halverwege een segment, symbolen binnen hun straal, en vloerdoorvoeren die een punt op deze verdieping met een punt op de verdieping erboven verbinden.
+- Lengte (`ductLength`) = horizontale lengte + `vert` + per uiteinde in een doorvoer van deze verdieping de verdiepingshoogte (plafondhoogte + 30 cm). Een leiding die boven uit de doorvoer komt, telt die hoogte niet nog eens.
+- Debiet: per segment wordt het segment weggenomen; de kant zonder unit levert de som van de ventieldebieten (uit `ventRows`). Het debiet van de leiding is dat van haar drukste segment. Luchtsnelheid = debiet / (π·d²/4).
 
 ### Tekst, tekstballon, symbool
 

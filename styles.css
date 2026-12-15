@@ -620,3 +620,6 @@ button.ghost { opacity: .7; border-style: dashed; }
 .hlprof .hllayers tr.hlsurf td { color: var(--muted, #777); font-style: italic; }
 .hlprof .hlu { font-size: 15px; margin-top: 8px; }
 .hlprof .hllayers td.nowrap { white-space: nowrap; }
+.ducts .ductdot{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:middle}
+.ducts td.warn{color:#c92a2a;font-weight:bold}.ducts h4{margin:14px 0 6px}.ducttotals{max-width:420px}
+.psec .inline{display:flex;gap:6px;align-items:center}
