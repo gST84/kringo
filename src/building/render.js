@@ -755,10 +755,12 @@ export function planSvg(project, floorIdx, lib, opts = {}) {
   }
   // underfloor heating pipes (floor heating plan): above the door gaps, under the stairs and symbols
   for (const sh of floor.shapes || []) if (sh.type === 'pipe' && note(sh)) s += pipeSvg(sh, k, sw, sel.has('P:' + sh.id), opts);
-  for (const st of stairsFromBelow(b, floorIdx)) s += stairSvg(st, sw, false, true);
   // floor passages: like wall passages only on the plan of their type (from the floor below: dashed)
   for (const st of floorPassesFromBelow(b, floorIdx)) if (floorPassMedia(st) === planMedia(disc)) s += stairSvg(st, sw, false, true);
-  for (const st of floor.stairs) if (!(b.hideFurn && isFurniture(st)) && !(isFloorPass(st) && floorPassMedia(st) !== planMedia(disc))) s += stairSvg(st, sw, sel.has('S:' + st.id));
+  for (const st of floor.stairs) if (isFixture(st) && !(b.hideFurn && isFurniture(st)) && !(isFloorPass(st) && floorPassMedia(st) !== planMedia(disc))) s += stairSvg(st, sw, sel.has('S:' + st.id));
+  // stairs always over the other parts of the building (furniture, cabinets, roofs, walls), whatever was drawn first
+  for (const st of stairsFromBelow(b, floorIdx)) s += stairSvg(st, sw, false, true);
+  for (const st of floor.stairs) if (!isFixture(st)) s += stairSvg(st, sw, sel.has('S:' + st.id));
   // ventilation ducts (ventilation plan): over the floor passages they go through
   for (const sh of floor.shapes || []) if (isDuct(sh) && note(sh)) s += ductSvg(b, floorIdx, sh, k, sw, sel.has('P:' + sh.id), opts);
   for (const sh of floor.shapes || []) if (sh.type === 'line' && note(sh)) s += planShapeSvg(sh, k, sel.has('P:' + sh.id), opts);
