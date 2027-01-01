@@ -615,7 +615,7 @@ function symbolSvg(sym, def, k, building, sel, opts) {
   if (label) parts.push([label, traceColor(building, sym.circuit)]);
   const dom = domAddress(building, sym);
   if (dom) parts.push([dom, '#7c3aed']);
-  s += labelBlock(parts, 3.4, -3.4);
+  s += labelBlock(parts, def.labelX ?? 3.4, -3.4); // labelX: for a wide symbol
   // the symbol on top of its label box
   // sockets and lights a bit smaller on the floor plans (80 %); a wall symbol keeps touching the wall
   // (its wall side is 3 mm below the centre), a ceiling light shrinks around its centre

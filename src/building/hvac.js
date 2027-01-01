@@ -34,7 +34,7 @@ export const HVAC = [
     { wall: true, pinY: 4, extra: { box: true, half: 4, back: 4, upright: true } }),
   def('hp-outdoor', 'Warmtepomp buitenunit', CV, 'appliance', 'heatpump',
     [R(-6.5, -3, 13, 6, WHITE), C(-2.9, 0, 2.5, { w: 0.15 }), ...fan(-2.9, 0, 1.8), L(0.6, -3, 0.6, 3, { w: 0.15 }), T(3.55, 0.1, 'WP', 2)],
-    { wall: true, pinY: 3, extra: { box: true, half: 6.5, upright: true } }),
+    { wall: true, pinY: 3, extra: { box: true, half: 6.5, upright: true, labelX: 5.9 } }),
   def('buffer', 'Buffervat', CV, 'hvac', 'tank',
     [C(0, 0, 4, WHITE), C(0, 0, 3.3, { w: 0.15 }), T(0, 0.1, 'BV', 2.2)], { wall: true, pinY: 4, extra: { back: 4, upright: true } }),
   def('dhw-tank', 'Boiler sanitair warm water', CV, 'appliance', 'tank',
