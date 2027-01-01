@@ -409,11 +409,7 @@ export class SchematicEditor {
   }
 
   /** Captures original positions of the selection and the wire ends attached to it. */
-  makeMove(start, key) {
-    const app = this.app;
-    const pg = app.page;
-    const an = app.analysis();
-    const sel = app.sel;
+  makeMove(start, key, { pg, an, sel } = { pg: this.app.page, an: this.app.analysis(), sel: this.app.sel }) {
     const items = [];
     const movingPts = [];
     const rails = [];

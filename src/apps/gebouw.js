@@ -4,6 +4,7 @@ import { AREI } from '../building/arei.js';
 import { PlanEditor } from '../building/editor.js';
 import { buildingLeftPanel, buildingProps, cablesDialog, circuitOptions, circuitsDialog, domoticsDialog, generateDialog, heatingDialog, influencesDialog, ventDialog } from '../building/panels.js';
 import { heatLossDialog } from '../building/heatui.js';
+import { COMMANDS } from '../ai/commands.js';
 import { aiButton } from '../ai/link.js';
 import { chatButton } from '../ai/chat.js';
 import { HVAC } from '../building/hvac.js';
@@ -54,7 +55,7 @@ boot({
     (menuBtns.heating = btn('Vloerverwarming', 'Vloerverwarming genereren voor de verdieping; kringen per collector met hun lengte', () => heatingDialog(app))),
     (menuBtns.heatloss = btn('Warmteverlies', 'Warmteverlies per ruimte (opbouw van muren, ramen, vloeren en daken) en het vermogen van de warmtepomp', () => heatLossDialog(app))),
     (menuBtns.eendraad = btn('Eendraadschema', 'Eendraadschema genereren uit de plattegronden', () => generateDialog(app))),
-    (ai = aiButton(app)).btn,
+    (ai = aiButton(app, COMMANDS)).btn,
     chatButton(app, ai.link),
   ],
   // floor plans and single-line sheets in one list, grouped
