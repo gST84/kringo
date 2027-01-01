@@ -97,6 +97,7 @@ Alle tekentools staan links onder **Grondplan** (op de plattegrond).
 ### Trappen
 
 - **Trap** en **Kwartdraaitrap**: sleep een rechthoek (of klik voor een standaardmaat). **Wenteltrap**: sleep vanuit het midden.
+- Een trap ligt op het plan altijd **bovenop** muren, meubels, kasten en daken, ook als je die later tekent. Symbolen, maatlijnen en teksten blijven erboven leesbaar.
 - Bolletjes aan de rand maken de trap groter of kleiner; de **draaischijf** in de eigenschappen draait hem rond zijn midden (sleep de wijzer, per 15°; Shift = per graad).
 - Een trap verschijnt vanzelf op de **verdieping erboven**, op dezelfde plaats: in **stippellijn**, zonder vulling en met de **pijl omgekeerd** (naar beneden). Dat is het trapgat; het volgt de trap eronder als je die verplaatst of wijzigt, en je selecteert of wijzigt hem op de verdieping waar de trap getekend is. Een trap van de 1ste verdieping komt zo op de 2de, enzovoort. Teken je op de bovenverdieping zelf een trap op dezelfde plaats, of staat de **Verbinding** van de trap op *Geen* of *Naar onder*, dan wordt hij niet herhaald.
 - Bij het genereren van de vloerverwarming gaan de buizen rond de trap, niet eronder (ook bij een kwartdraai- of wenteltrap), en op de verdieping erboven rond het trapgat. Vink **Vloerverwarming eronder** aan in de eigenschappen als er toch buizen onder moeten.
