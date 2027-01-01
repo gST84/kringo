@@ -7,9 +7,9 @@
 'use strict';
 const http = require('http');
 const { randomUUID } = require('crypto');
-const { TOOLS, INSTRUCTIONS } = require('./tools.js');
+const { TOOLS, INSTRUCTIONS, forApp } = require('./tools.js');
 
-const VERSION = '0.1.0';
+const VERSION = '0.2.0';
 const INFO = { name: 'kringo', title: 'Kringo', version: VERSION };
 /** Several programs (the Claude app, Claude Code) can each run a link; the page looks at all these ports. */
 const PORTS = [8766, 8767, 8768, 8769, 8770];
@@ -38,7 +38,7 @@ function hand() {
 const connected = () => !!page && (!!page.waiting || Date.now() - page.seen < 5000);
 
 const NOT_CONNECTED = () => (port
-  ? 'Kringo is not connected. Ask the user to open Kringo Gebouw (https://gst84.github.io/kringo/gebouw/) in Chrome or Edge, click "Claude koppelen" (English: "Connect Claude", French: "Connecter Claude") in the bar at the top and allow access to this computer when the browser asks. Then try again.'
+  ? 'Kringo is not connected. Ask the user to open Kringo Gebouw (https://gst84.github.io/kringo/gebouw/) or Kringo Besturing (https://gst84.github.io/kringo/besturing/) in Chrome or Edge, click "Claude koppelen" (English: "Connect Claude", French: "Connecter Claude") in the bar at the top and allow access to this computer when the browser asks. Then try again.'
   : `The link could not start: ports ${PORTS[0]}–${PORTS.at(-1)} are all in use. Ask the user to close other programs that use the Kringo link and to restart this one.`);
 
 async function runInPage(command, args) {
@@ -50,7 +50,7 @@ async function runInPage(command, args) {
       open.delete(id);
       const i = queue.findIndex((q) => q.id === id);
       if (i >= 0) queue.splice(i, 1);
-      reject(new Error(i >= 0 ? NOT_CONNECTED() : 'Kringo did not answer in time. The change may still have been made: look with get_floor before trying again.'));
+      reject(new Error(i >= 0 ? NOT_CONNECTED() : 'Kringo did not answer in time. The change may still have been made: look with get_floor or get_page before trying again.'));
     }, TIMEOUT);
     open.set(id, { resolve, reject, timer });
     queue.push({ id, command, args });
@@ -143,6 +143,8 @@ async function callTool(params) {
     const { image, ...rest } = r || {};
     const content = [{ type: 'text', text: JSON.stringify(rest) }];
     if (image) content.push({ type: 'image', data: image, mimeType: 'image/png' });
+    // here and not in INSTRUCTIONS: only now is it known which app is open, and programs cut long instructions off
+    if (params.name === 'get_project') content.push({ type: 'text', text: forApp(rest.floors ? 'building' : 'schematic').instructions });
     return { content };
   } catch (e) {
     return { content: [{ type: 'text', text: e.message }], isError: true };

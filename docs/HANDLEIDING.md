@@ -401,27 +401,44 @@ Dit is een vereenvoudigde berekening voor een eerste keuze; laat de definitieve 
 
 ### L. Tekenen met Claude
 
-Claude kan rechtstreeks in je open project tekenen. Je vraagt in Claude wat je wilt, en je ziet het in Kringo Gebouw verschijnen.
+Claude kan rechtstreeks in je open project tekenen. Je vraagt in Claude wat je wilt, en je ziet het in Kringo verschijnen. Dat werkt in **Kringo Gebouw** en in **Kringo Besturing**, met dezelfde koppeling.
 
 **Eenmalig installeren** (Mac of Windows, met Chrome of Edge en de Claude-app)
 
-1. Klik in Kringo Gebouw bovenaan op **Claude koppelen** en download **kringo.mcpb**.
+1. Klik in Kringo bovenaan op **Claude koppelen** en download **kringo.mcpb**.
 2. Open dat bestand met de Claude-app (of sleep het naar *Instellingen › Extensies*) en kies **Installeren**.
 3. Klik in Kringo op **Koppelen**. De browser vraagt of Kringo andere apps op dit apparaat mag bereiken: kies **Toestaan**. Het bolletje in de knop wordt groen.
 
-**Tekenen**
+Installeerde je de koppeling vóór versie 0.121? Download en installeer ze dan opnieuw om ze ook in Kringo Besturing te gebruiken.
+
+**Tekenen in Kringo Gebouw**
 
 Vraag bijvoorbeeld in Claude:
 
 > Start in Kringo een nieuw project. Teken een woning van 9 op 6 meter binnenwerks, met een living, een keuken en een badkamer. Zet in de living vier stopcontacten en twee lampen met een wisselschakeling, en maak het eendraadschema.
 
 - Claude kan muren, deuren, ramen, ruimtes, trappen, meubels, maatlijnen, symbolen, kringen, differentiëlen en koppelingen tekenen, wijzigen en verwijderen, de AREI-controle opvragen en het eendraadschema genereren.
-- Elke stap is één keer **↶ Ongedaan maken**.
-- Zolang er in Kringo een venster open staat, tekent Claude niet.
-- Domotica, ventilatieleidingen, vloerverwarming en warmteverlies stel je voorlopig zelf in. Kringo Besturing kan nog niet gekoppeld worden.
+- Domotica, ventilatieleidingen, vloerverwarming en warmteverlies stel je voorlopig zelf in.
 - Kijk het resultaat altijd na. De AREI-controle in Kringo is een basiscontrole en vervangt geen keuring.
 
-De koppeling loopt tussen de browser en de Claude-app op je eigen computer. Wat Claude van je project leest (namen, maten, afbeeldingen van het plan) gaat naar Claude, net als wat je er typt. Met **Claude koppelen › Ontkoppelen** stop je de koppeling; ze stopt ook als je het tabblad sluit.
+**Tekenen in Kringo Besturing**
+
+Vraag bijvoorbeeld in Claude:
+
+> Start in Kringo een nieuw project. Teken een motorstarter voor een pomp: een vermogenblad met automaat, contactor, thermisch relais en klemmen, en een stuurblad op 230 V met noodstop, stop, start met overname en een signaallamp. Test daarna of start, stop en noodstop werken.
+
+- Claude kan bladen, toestellen, contacten, klemmen, PLC-kaarten, draden, teksten en kaders tekenen, wijzigen en verwijderen, ook op pneumatische, hydraulische en koelbladen. Draden zoeken zelf een weg rond de symbolen en raken geen andere verbinding.
+- Claude kan het schema **nakijken** (losse pinnen, contacten zonder toestel, dubbele tags, kortsluiting) en **simuleren**: knoppen en ventielen bedienen en kijken wat er bekrachtigd wordt. Het programma van een PLC wordt niet gesimuleerd.
+- Bouwblokken maken, eigen symbolen tekenen en lijsten afdrukken doe je zelf. Claude kan bestaande bouwblokken wel plaatsen.
+- Kijk het schema altijd na, en laat het nakijken door een vakman voor je iets bouwt of aansluit, zeker bij veiligheidsfuncties. De simulatie vervangt dat niet.
+
+**In beide apps**
+
+- Elke stap is één keer **↶ Ongedaan maken**.
+- Zolang er in Kringo een venster open staat, tekent Claude niet.
+- Claude werkt in het tabblad dat je het laatst gekoppeld hebt.
+
+De koppeling loopt tussen de browser en de Claude-app op je eigen computer. Wat Claude van je project leest (namen, maten, afbeeldingen van de tekening) gaat naar Claude, net als wat je er typt. Met **Claude koppelen › Ontkoppelen** stop je de koppeling; ze stopt ook als je het tabblad sluit.
 
 **Werkt het niet?**
 
@@ -435,7 +452,7 @@ De koppeling loopt tussen de browser en de Claude-app op je eigen computer. Wat 
 
 ### M. Chat met Claude
 
-Met **Chat met Claude** (bovenaan in Kringo Gebouw) praat je met Claude in een paneel naast je tekening. Je hoeft niets te installeren, maar je hebt wel een eigen **API-sleutel** nodig.
+Met **Chat met Claude** (bovenaan in Kringo Gebouw en Kringo Besturing) praat je met Claude in een paneel naast je tekening. Je hoeft niets te installeren, maar je hebt wel een eigen **API-sleutel** nodig.
 
 **Eenmalig instellen**
 
@@ -450,12 +467,12 @@ Met **Chat met Claude** (bovenaan in Kringo Gebouw) praat je met Claude in een p
 - Zolang er in Kringo een venster open staat, tekent Claude niet.
 - Onderaan staat ongeveer wat het gesprek al gekost heeft; de juiste bedragen staan in de Claude Console. Een lang gesprek kost per vraag meer: begin voor iets nieuws met **Nieuw gesprek**.
 - Het gesprek wordt niet bewaard. Herlaad je de pagina, dan is het weg; je tekening blijft.
-- Kijk het resultaat altijd na. Claude kan fouten maken, en de AREI-controle in Kringo vervangt geen keuring.
+- Kijk het resultaat altijd na. Claude kan fouten maken, en de AREI-controle en de simulatie in Kringo vervangen geen keuring.
 
 **Je sleutel en je gegevens**
 
 - De sleutel staat leesbaar in de opslag van deze browser en gaat enkel naar Anthropic, nooit naar Kringo. Wie deze computer en browser kan gebruiken, kan hem dus ook gebruiken. Zet op een gedeelde computer **Onthouden in deze browser** uit: dan verdwijnt de sleutel als je het tabblad sluit. Met **Sleutel wissen** haal je hem weg.
-- Wat je typt en wat Claude van je project leest (namen, maten, afbeeldingen van het plan) gaat naar Anthropic en valt onder hun voorwaarden. Open je de chat niet, dan wordt er niets verstuurd.
+- Wat je typt en wat Claude van je project leest (namen, maten, afbeeldingen van de tekening) gaat naar Anthropic en valt onder hun voorwaarden. Open je de chat niet, dan wordt er niets verstuurd.
 
 ## 7. Besturing: stuurkast
 
@@ -468,6 +485,7 @@ Een besturingsproject heeft vier soorten bladen. In de lijst **Pagina's** staan 
 - **Lijsten**: toestellen, klemmen, draden, PLC – CSV en afdrukken.
 - **Symbooleditor** voor eigen symbolen; symbolen importeren / exporteren of een map op schijf koppelen.
 - **QElectroTech**: *Open bestand* opent ook `.qet`-projecten.
+- **Claude** kan schema's voor je tekenen, nakijken en simuleren: zie [Tekenen met Claude](#l-tekenen-met-claude) en [Chat met Claude](#m-chat-met-claude).
 
 ### Simuleren
 

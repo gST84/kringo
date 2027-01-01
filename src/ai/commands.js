@@ -14,23 +14,10 @@ import { wallPlacement } from '../building/place.js';
 import { dimGeom, OPENING_TYPES, PLAN_ORIGIN, planK, standalonePlanSvg, wallPolygon } from '../building/render.js';
 import { guessPreset, newRoom, presetInfl, presetOf, roomArea, roomPolygon } from '../building/rooms.js';
 import { checkCircuits } from '../building/rules.js';
-import { standalonePageSvg } from '../schematic/render.js';
 import { createProject } from '../ui/project.js';
+import { changeProject, crop, fail, listOf, num, oneOf, point, positive, result, toPng, undo, viewSheet } from './common.js';
 
-/** A mistake the model can correct itself; the message goes back to it. */
-class CommandError extends Error {}
-const fail = (msg) => { throw new CommandError(msg); };
-
-const num = (v, name) => (typeof v === 'number' && Number.isFinite(v) ? v : fail(`${name} must be a number (centimetres).`));
 const optNum = (v, name) => (v === undefined ? undefined : num(v, name));
-const positive = (v, name) => (num(v, name) > 0 ? v : fail(`${name} must be greater than 0.`));
-const oneOf = (v, list, name) => (list.includes(v) ? v : fail(`${name} must be one of: ${list.join(', ')}.`));
-const point = (p, name = 'point') => (Array.isArray(p) && p.length === 2 ? [r2(num(p[0], name)), r2(num(p[1], name))] : fail(`${name} must be [x, y] in centimetres.`));
-const listOf = (v, name, max = 300) => {
-  if (!Array.isArray(v) || !v.length) fail(`${name} must be a list with at least one item.`);
-  if (v.length > max) fail(`${name}: at most ${max} items per call.`);
-  return v;
-};
 const same = (a, b, tol = 0.5) => Math.abs(a[0] - b[0]) <= tol && Math.abs(a[1] - b[1]) <= tol;
 const inPoly = (x, y, poly) => {
   let inside = false;
@@ -96,18 +83,7 @@ function sheetWarnings(b, pts) {
 
 // ---------- changing the project ----------
 
-/** One change = one undo step. When it fails halfway, the project goes back to what it was. */
-function change(app, fn) {
-  app.checkpoint();
-  try {
-    const r = fn(app.project.building);
-    app.touched();
-    return r;
-  } catch (e) {
-    app.restore(app.undoStack.pop());
-    throw e;
-  }
-}
+const change = (app, fn) => changeProject(app, (p) => fn(p.building));
 
 /** Shows the plan that was drawn on, so the user sees it happen. disc null = the floor plan itself. */
 function show(app, floorIdx, disc = null) {
@@ -121,8 +97,6 @@ function show(app, floorIdx, disc = null) {
 function ensurePlan(b, floor, disc) {
   if (!b.plans.some((p) => p.floor === floor.id && p.disc === disc)) b.plans.push(newPlan(floor.id, disc));
 }
-
-const result = (o, warnings = []) => (warnings.length ? { ...o, warnings: [...new Set(warnings)] } : o);
 
 // ---------- descriptions for the model ----------
 
@@ -353,26 +327,6 @@ function drawingBox(b, floor) {
   const x = Math.min(...xs) - m, y = Math.min(...ys) - m;
   return [x, y, Math.max(...xs) + m - x, Math.max(...ys) + m - y];
 }
-
-/** SVG text → PNG (base64, white background), at most `max` pixels on the long side. */
-async function toPng(svg, [, , w, h], max = 1500) {
-  const k = max / Math.max(w, h);
-  const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
-  try {
-    const img = new Image();
-    await new Promise((ok, no) => { img.onload = ok; img.onerror = () => no(new Error('The drawing could not be turned into a picture.')); img.src = url; });
-    const c = document.createElement('canvas');
-    c.width = Math.round(w * k); c.height = Math.round(h * k);
-    const g = c.getContext('2d');
-    g.fillStyle = '#fff';
-    g.fillRect(0, 0, c.width, c.height);
-    g.drawImage(img, 0, 0, c.width, c.height);
-    return c.toDataURL('image/png').split(',')[1];
-  } finally { URL.revokeObjectURL(url); }
-}
-
-/** Shows only a part of a standalone SVG. */
-const crop = (svg, box) => svg.replace(/viewBox="[^"]*" width="[^"]*" height="[^"]*"/, `viewBox="${box.map(r2).join(' ')}" width="${r2(box[2])}mm" height="${r2(box[3])}mm"`);
 
 // ---------- the commands ----------
 
@@ -699,12 +653,7 @@ export const COMMANDS = {
 
   async view(app, a) {
     const p = app.project;
-    if (a.page !== undefined) {
-      const pg = p.pages[a.page] || fail(`Sheet ${a.page} does not exist (${p.pages.length} sheet(s)).`);
-      const svg = standalonePageSvg(p, pg, a.page, app.analysis());
-      const [w, h] = svg.match(/viewBox="0 0 (\S+) (\S+)"/).slice(1).map(Number);
-      return { title: pg.title, image: await toPng(svg, [0, 0, w, h], 1800) };
-    }
+    if (a.page !== undefined) return viewSheet(app, a.page);
     const i = floorIndex(app, a.floor), f = p.building.floors[i];
     const disc = a.plan === undefined ? app.disc : a.plan === 'floor' ? null : oneOf(a.plan, Object.keys(DISCS), 'plan');
     const layer = disc ? p.building.plans.find((x) => x.floor === f.id && x.disc === disc) : null;
@@ -713,13 +662,7 @@ export const COMMANDS = {
     return { title: `${f.name} – ${layer ? disc : 'floor plan'}`, image: await toPng(crop(standalonePlanSvg(p, i, app.lib, layer), box), box) };
   },
 
-  undo(app, a) {
-    const steps = a.steps === undefined ? 1 : a.steps;
-    if (!Number.isInteger(steps) || steps < 1) fail('steps must be 1 or more.');
-    let n = 0;
-    while (n < steps && app.undoStack.length) { app.undo(); n++; }
-    return { undone: n };
-  },
+  undo: (app, a) => undo(app, a),
 };
 
 // ---------- objects (stairs, cabinets, roofs, furniture) ----------
@@ -809,18 +752,3 @@ const UPDATE = {
     if (c.at) [t.x, t.y] = point(c.at, 'at');
   },
 };
-
-/** Commands that only read: they also work while the user is busy in a dialog. */
-const READ = new Set(['get_project', 'get_floor', 'list_symbols', 'check', 'view']);
-
-/** Runs a command on the open project. Throws an Error with a message for the model. */
-export async function runCommand(app, name, args) {
-  if (!Object.hasOwn(COMMANDS, name)) fail(`This version of Kringo does not know "${name}". Ask the user to update Kringo with the version button at the top right.`);
-  if (!READ.has(name)) {
-    // never change the drawing under the user's hands: a dialog may hold a copy, a drag holds references
-    if (document.querySelector('.modal-back')) fail('A dialog is open in Kringo. Ask the user to close it, then try again.');
-    for (let i = 0; app.plan?.drag && i < 50; i++) await new Promise((r) => setTimeout(r, 100));
-    if (app.plan?.drag) fail('The user is dragging something in Kringo. Try again in a moment.');
-  }
-  return COMMANDS[name](app, args || {});
-}

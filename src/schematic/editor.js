@@ -56,7 +56,13 @@ export class SchematicEditor {
     this.fitted = (this.app.project && this.app.page?.sheet) || 'A3';
     const s = Math.max((sh.w + 16) / w, (sh.h + 16) / h);
     this.view = { s, x: sh.w / 2 - (w * s) / 2, y: sh.h / 2 - (h * s) / 2 };
+    this.fitView = { ...this.view };
     this.applyView();
+  }
+
+  /** The room for the sheet changed (a panel opened): fits again, unless the user zoomed or moved the sheet. */
+  refit() {
+    if (this.fitView && ['s', 'x', 'y'].every((k) => this.view[k] === this.fitView[k])) this.fit();
   }
 
   /** Fits again when the current sheet has another size than the one last fitted (page switch, A3 → A1 …). */
@@ -409,11 +415,7 @@ export class SchematicEditor {
   }
 
   /** Captures original positions of the selection and the wire ends attached to it. */
-  makeMove(start, key) {
-    const app = this.app;
-    const pg = app.page;
-    const an = app.analysis();
-    const sel = app.sel;
+  makeMove(start, key, { pg, an, sel } = { pg: this.app.page, an: this.app.analysis(), sel: this.app.sel }) {
     const items = [];
     const movingPts = [];
     const rails = [];

@@ -1,6 +1,9 @@
 // Kringo Besturing: control cabinets (electrical sheets) together with pneumatic / hydraulic and machine
 // cooling sheets, simulated as one circuit.
 import { boot } from '../shell.js';
+import { aiButton } from '../ai/link.js';
+import { chatButton } from '../ai/chat.js';
+import { COMMANDS } from '../ai/control.js';
 import { FLUID } from '../fluid/symbols.js';
 import { COOLING } from '../cooling/symbols.js';
 import { M4 } from '../fluid/m4.js';
@@ -12,6 +15,9 @@ import { pageGroup } from '../model.js';
 import { PAGE_GROUPS } from '../ui/panels.js';
 import { t } from '../i18n.js';
 import { h } from '../util.js';
+
+/** Link with Claude (src/ai/link.js). */
+let ai = null;
 
 boot({
   kind: 'schematic',
@@ -25,7 +31,10 @@ boot({
     btn('Instellingen', 'Nummering en bladindeling', () => settingsDialog(app)),
     btn('Hernummeren', 'Toestellen / klemmen hernummeren', () => renumberDialog(app)),
     btn('Lijsten', 'Toestellen-, klemmen-, draad- en PLC-lijst', () => listsDialog(app)),
+    (ai = aiButton(app, COMMANDS)).btn,
+    chatButton(app, ai.link),
   ],
+  setup: () => ({ started: () => ai?.link.resume() }),
   sheetTools: ({ app, editor }) => [h('span', { class: 'sep' }), simControls(app, editor)],
   // electrical, pneumatic / hydraulic and cooling sheets in separate groups
   pageOptions: ({ app }, pageOpts) => {

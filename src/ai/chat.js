@@ -1,5 +1,5 @@
-// Chat with Claude in a panel next to the drawing (Kringo Gebouw). The page talks to the Claude API itself, with
-// the user's own key (claude.js); Claude draws with the same commands as through the link (commands.js).
+// Chat with Claude in a panel next to the drawing. The page talks to the Claude API itself, with
+// the user's own key (claude.js); Claude draws with the same commands as through the link (commands.js, control.js).
 // The conversation lives in this page only and grows at the end: earlier parts are never changed, because Claude's
 // own notes in it are only valid with everything before them unchanged (and the prompt cache needs it too).
 import '../../mcp/server/tools.js';
@@ -7,21 +7,19 @@ import { ApiError, MODELS, ask, clearKey, costOf, getKey, getModel, isRemembered
 import { MANUAL_URL, append, h } from '../util.js';
 import { lang, t } from '../i18n.js';
 
-const { TOOLS, INSTRUCTIONS } = globalThis.kringoTools;
-const tools = TOOLS.map(({ name, description, inputSchema }) => ({ name, description, input_schema: inputSchema }));
-const system = `${INSTRUCTIONS}
-
-You are talking with the user in a narrow chat panel inside Kringo, next to the drawing. Answer in the language of the user, briefly, in plain text: short paragraphs or simple "- " lists, **bold** at most for a few words, no tables or headings. Draw right away when the request is clear, choose sensible sizes yourself and say which you chose. The user sees the drawing, so do not list everything you drew.`;
+const HERE = `You are talking with the user in a narrow chat panel inside Kringo, next to the drawing. Answer in the language of the user, briefly, in plain text: short paragraphs or simple "- " lists, **bold** at most for a few words, no tables or headings. Draw right away when the request is clear, choose sensible sizes yourself and say which you chose. The user sees the drawing, so do not list everything you drew.`;
 
 const MAX_STEPS = 50; // answers in a row on one question, so that a loop cannot keep spending money
 const TRIES = 3;
 
 /** What the user reads for each command. */
 const STEPS = {
-  get_project: 'Project lezen', get_floor: 'Verdieping lezen', list_symbols: 'Symbolen zoeken', view: 'Tekening bekijken', check: 'Installatie nakijken',
+  get_project: 'Project lezen', get_floor: 'Verdieping lezen', list_symbols: 'Symbolen zoeken', view: 'Tekening bekijken', check: 'Tekening nakijken',
   new_project: 'Nieuw project', setup_project: 'Project instellen', add_floor: 'Verdieping toevoegen', draw_walls: 'Muren tekenen', draw_rectangle: 'Muren tekenen',
   add_openings: 'Deuren en ramen plaatsen', add_rooms: 'Ruimtes benoemen', add_objects: 'Trappen en meubels plaatsen', add_dimensions: 'Maatlijnen tekenen',
   set_circuits: 'Kringen instellen', add_symbols: 'Symbolen plaatsen', link_symbols: 'Schakelaars en lampen koppelen', generate_single_line: 'Eendraadschema genereren',
+  get_page: 'Blad lezen', set_details: 'Projectgegevens invullen', add_pages: 'Bladen toevoegen', add_devices: 'Toestellen plaatsen', connect: 'Draden tekenen', add_notes: 'Teksten plaatsen',
+  update_items: 'Elementen wijzigen', renumber: 'Hernummeren', simulate: 'Schakeling simuleren',
   update_elements: 'Elementen wijzigen', delete_elements: 'Elementen verwijderen', undo: 'Ongedaan maken',
 };
 
@@ -43,6 +41,9 @@ class Chat {
   constructor(app, link) {
     this.app = app;
     this.link = link;
+    const { tools, instructions } = globalThis.kringoTools.forApp(app.cfg.kind);
+    this.tools = tools.map(({ name, description, inputSchema }) => ({ name, description, input_schema: inputSchema }));
+    this.system = `${instructions}\n\n${HERE}`;
     this.log = h('div', { class: 'chatlog', 'aria-live': 'polite' });
     this.input = h('textarea', { rows: 3, placeholder: 'Wat wil je tekenen of weten?', onkeydown: (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); this.send(); } } });
     this.sendBtn = h('button', { class: 'primary', onclick: () => (this.stopper ? this.stop() : this.send()) });
@@ -63,6 +64,7 @@ class Chat {
     document.body.classList.toggle('show-chat', on);
     this.btn.classList.toggle('active', on);
     window.dispatchEvent(new Event('resize'));
+    if (this.app.mode === 'schematic') this.app.editor.refit();
   }
 
   show(view) {
@@ -100,7 +102,7 @@ class Chat {
           has ? h('button', { type: 'button', onclick: () => { this.stop(); clearKey(); this.drawSetup(); } }, 'Sleutel wissen') : null,
           h('button', { class: 'primary', type: 'submit' }, 'Bewaren'))),
       h('p', { class: 'hint' }, t('Je betaalt Anthropic per gebruik. De sleutel blijft in deze browser en gaat enkel naar Anthropic, niet naar Kringo. Vink Onthouden uit op een gedeelde computer.')),
-      h('p', { class: 'hint' }, t('Wat je typt en wat Claude leest van je project (namen, maten, afbeeldingen van het plan) gaat naar Anthropic.')),
+      h('p', { class: 'hint' }, t('Wat je typt en wat Claude leest van je project (namen, maten, afbeeldingen van de tekening) gaat naar Anthropic.')),
       h('p', null, h('a', { href: MANUAL_URL + '#m-chat-met-claude', target: '_blank', rel: 'noopener' }, 'Meer uitleg')));
     if (!has) key.focus();
   }
@@ -131,7 +133,9 @@ class Chat {
     this.stopped = false;
     this.project = null;
     this.log.replaceChildren();
-    this.add('chatnote', t('Vraag bijvoorbeeld: teken een living van 5 op 4 meter met een deur, een raam, vier stopcontacten en een lamp met schakelaar.'));
+    this.add('chatnote', t(this.app.cfg.kind === 'building'
+      ? 'Vraag bijvoorbeeld: teken een living van 5 op 4 meter met een deur, een raam, vier stopcontacten en een lamp met schakelaar.'
+      : 'Vraag bijvoorbeeld: teken een motorstarter voor een pomp met start, stop, noodstop en een signaallamp, en test of hij werkt.'));
     this.update();
   }
 
@@ -209,7 +213,7 @@ class Chat {
         if (low) this.down();
       };
       try {
-        const a = await ask({ key: getKey(), model, system, tools, messages, signal, onText });
+        const a = await ask({ key: getKey(), model, system: this.system, tools: this.tools, messages, signal, onText });
         if (a.stop === 'refusal') for (const p of parts.values()) p.el.remove();
         return a;
       } catch (e) {
