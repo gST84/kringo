@@ -2,7 +2,7 @@
 // or Kringo Besturing makes both available offline, they share the code in src/.
 // Strategy: network first (always the newest version when online), cache as fallback.
 // Bump VERSION for every release (0.61 → 0.62 …), equal to APP_VERSION in src/version.js; add new source files to SHELL.
-const VERSION = 'kringo-0.121';
+const VERSION = 'kringo-0.122';
 const SHELL = [
   './', 'index.html', 'styles.css', 'manifest.webmanifest',
   'gebouw/', 'gebouw/index.html', 'gebouw/manifest.webmanifest',
@@ -11,7 +11,7 @@ const SHELL = [
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png',
   'icons/gebouw.svg', 'icons/gebouw-192.png', 'icons/gebouw-512.png', 'icons/gebouw-maskable-512.png', 'icons/gebouw-apple-touch-icon.png',
   'src/building/arei.js', 'src/building/background.js', 'src/building/editor.js', 'src/building/eendraad.js', 'src/building/influences.js', 'src/building/traces.js', 'src/building/heating.js', 'src/building/ufh.js', 'src/ui/contextMenu.js', 'src/building/vent.js', 'src/building/constraints.js', 'src/building/heatloss.js', 'src/building/heatui.js', 'src/building/hvac.js', 'src/building/ducts.js', 'src/building/ductui.js',
-  'src/building/align.js', 'src/building/place.js', 'src/ai/common.js', 'src/ai/commands.js', 'src/ai/control.js', 'src/ai/route.js', 'src/ai/link.js', 'src/ai/chat.js', 'src/ai/claude.js', 'mcp/server/tools.js',
+  'src/building/align.js', 'src/building/place.js', 'src/ai/common.js', 'src/ai/files.js', 'src/ai/commands.js', 'src/ai/control.js', 'src/ai/route.js', 'src/ai/link.js', 'src/ai/chat.js', 'src/ai/claude.js', 'mcp/server/tools.js',
   'demos/gebouw.kringo',
   'src/fluid/symbols.js',
   'src/fluid/demo.js',

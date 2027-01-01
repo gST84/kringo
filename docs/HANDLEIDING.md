@@ -409,7 +409,7 @@ Claude kan rechtstreeks in je open project tekenen. Je vraagt in Claude wat je w
 2. Open dat bestand met de Claude-app (of sleep het naar *Instellingen › Extensies*) en kies **Installeren**.
 3. Klik in Kringo op **Koppelen**. De browser vraagt of Kringo andere apps op dit apparaat mag bereiken: kies **Toestaan**. Het bolletje in de knop wordt groen.
 
-Installeerde je de koppeling vóór versie 0.121? Download en installeer ze dan opnieuw om ze ook in Kringo Besturing te gebruiken.
+Installeerde je de koppeling vóór versie 0.122? Download en installeer ze dan opnieuw. Claude kan dan ook bestanden openen, en de koppeling werkt ook in Kringo Besturing (sinds 0.121).
 
 **Tekenen in Kringo Gebouw**
 
@@ -432,9 +432,21 @@ Vraag bijvoorbeeld in Claude:
 - Bouwblokken maken, eigen symbolen tekenen en lijsten afdrukken doe je zelf. Claude kan bestaande bouwblokken wel plaatsen.
 - Kijk het schema altijd na, en laat het nakijken door een vakman voor je iets bouwt of aansluit, zeker bij veiligheidsfuncties. De simulatie vervangt dat niet.
 
+**Bestanden openen**
+
+Geef Claude het volledige pad van een bestand op je computer, bijvoorbeeld:
+
+> Open in Kringo het project /Users/jan/Documents/pomp.kringo en kijk het schema na.
+
+- **Projecten**: `.kringo` in beide apps, `.qet` (QElectroTech) in Kringo Besturing. Kringo bewaart eerst je open project. Staat het project al in de browser, dan opent het als kopie; er wordt niets overschreven.
+- **Symbolen**: een symbool (`.ksym`) of een bibliotheek (`.json`) komt bij je eigen symbolen. Wat er al staat, wordt overgeslagen. Heeft een ander symbool hetzelfde nummer, dan komt het nieuwe erbij als kopie.
+- Een bestand mag hoogstens 32 MB groot zijn. Claude verandert het bestand zelf niet: wat daarna getekend wordt, staat in de browser. Met **Project opslaan als .kringo-bestand** (bovenaan) maak je een nieuw bestand.
+- Een project openen of symbolen importeren kun je niet ongedaan maken. Je vorige project vind je terug bij **Openen**.
+- Open alleen bestanden die je vertrouwt.
+
 **In beide apps**
 
-- Elke stap is één keer **↶ Ongedaan maken**.
+- Elke tekenstap is één keer **↶ Ongedaan maken**.
 - Zolang er in Kringo een venster open staat, tekent Claude niet.
 - Claude werkt in het tabblad dat je het laatst gekoppeld hebt.
 
@@ -462,7 +474,7 @@ Met **Chat met Claude** (bovenaan in Kringo Gebouw en Kringo Besturing) praat je
 
 **Gebruiken**
 
-- Typ wat je wilt en druk op **Enter** (Shift + Enter = nieuwe regel). Claude gebruikt dezelfde tekenopdrachten als bij [Tekenen met Claude](#l-tekenen-met-claude); je ziet elke stap in het paneel en in de tekening, en elke stap is één keer **↶ Ongedaan maken**.
+- Typ wat je wilt en druk op **Enter** (Shift + Enter = nieuwe regel). Claude gebruikt dezelfde tekenopdrachten als bij [Tekenen met Claude](#l-tekenen-met-claude), behalve bestanden openen; je ziet elke stap in het paneel en in de tekening, en elke stap is één keer **↶ Ongedaan maken**.
 - **Stop** onderbreekt Claude. Wat al getekend is, blijft staan.
 - Zolang er in Kringo een venster open staat, tekent Claude niet.
 - Onderaan staat ongeveer wat het gesprek al gekost heeft; de juiste bedragen staan in de Claude Console. Een lang gesprek kost per vraag meer: begin voor iets nieuws met **Nieuw gesprek**.
