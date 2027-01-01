@@ -1,7 +1,8 @@
 // Heating, plumbing and ventilation symbols for floor plans ("Technieken"): central heating boiler,
+// heat pump (indoor and outdoor unit), buffer tank, hot water tank,
 // underfloor heating manifold, radiator, convector, fan coil; drain point; ventilation unit and valves.
 // Same conventions as the AREI symbols: paper millimetres around (0, 0), pin at the bottom (the wall side).
-//   hvac: role in the heating / ventilation generators (boiler, collector, emitter, drain, vent-unit, vent-in, vent-out)
+//   hvac: role in the heating / ventilation generators (boiler, heatpump, tank, collector, emitter, drain, vent-unit, vent-in, vent-out)
 
 const L = (x1, y1, x2, y2, o) => ({ t: 'line', x1, y1, x2, y2, ...o });
 const R = (x, y, w, h, o) => ({ t: 'rect', x, y, w, h, ...o });
@@ -28,6 +29,17 @@ export const HVAC = [
   // CV en sanitair
   def('boiler', 'CV-ketel', CV, 'appliance', 'boiler', [R(-4, -4, 8, 8, WHITE), P('M -1.6 2.2 C -2.6 0.4 -0.6 -0.4 -0.6 -2.4 C 0.4 -1.2 2.2 0 1.4 2.2 Z', { w: 0.25 }), T(0, -1.3, 'CV', 1.5)],
     { wall: true, pinY: 4, prefix: 'W', extra: { box: true, half: 4 } }),
+  def('hp-indoor', 'Warmtepomp binnenunit', CV, 'appliance', 'heatpump',
+    [R(-4, -4, 8, 8, WHITE), T(0, -1.6, 'WP', 2), P('M -4 1.6 H -2.6 L -1.9 0.4 L -0.6 2.8 L 0.6 0.4 L 1.9 2.8 L 2.6 1.6 H 4', { w: 0.25 })],
+    { wall: true, pinY: 4, extra: { box: true, half: 4, back: 4, upright: true } }),
+  def('hp-outdoor', 'Warmtepomp buitenunit', CV, 'appliance', 'heatpump',
+    [R(-6.5, -3, 13, 6, WHITE), C(-2.9, 0, 2.5, { w: 0.15 }), ...fan(-2.9, 0, 1.8), L(0.6, -3, 0.6, 3, { w: 0.15 }), T(3.55, 0.1, 'WP', 2)],
+    { wall: true, pinY: 3, extra: { box: true, half: 6.5, upright: true } }),
+  def('buffer', 'Buffervat', CV, 'hvac', 'tank',
+    [C(0, 0, 4, WHITE), C(0, 0, 3.3, { w: 0.15 }), T(0, 0.1, 'BV', 2.2)], { wall: true, pinY: 4, extra: { back: 4, upright: true } }),
+  def('dhw-tank', 'Boiler sanitair warm water', CV, 'appliance', 'tank',
+    [C(0, 0, 4, WHITE), C(0, 0, 3.3, { w: 0.15 }), T(0, -0.9, 'SWW', 1.7), P('M -2.9 1.5 H -1.9 L -1.4 0.7 L -0.5 2.3 L 0.5 0.7 L 1.4 2.3 L 1.9 1.5 H 2.9', { w: 0.25 })],
+    { wall: true, pinY: 4, extra: { box: true, half: 4, back: 4, upright: true } }),
   def('collector', 'Collector vloerverwarming', UFH, 'hvac', 'collector',
     [R(-6, -0.6, 12, 2.1, WHITE), L(-6, 0.45, 6, 0.45, { w: 0.15 }), ...[-4.5, -2.5, -0.5, 1.5, 3.5].map((x) => L(x + 0.5, -0.6, x + 0.5, -2.8)), T(0, -3.6, 'VV', 1.4)],
     { wall: true, pinY: 1.5, prefix: 'W' }),

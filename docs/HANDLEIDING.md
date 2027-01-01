@@ -338,7 +338,7 @@ Vloerverwarming laat je **genereren** voor een hele verdieping, of je tekent ze 
 
 **Zelf tekenen**
 
-Symbolen per type: op **Vloerverwarming** de collector; op **CV** de CV-ketel, radiator, convector en ventiloconvector; op **Sanitair** tappunten koud / warm water, watermeter en warmwaterboiler; op **Afvoer** afvoerpunt en vloerputje; op **Ventilatie** de ventilatie-unit, de verdeelbox (collector), de dak- / geveldoorvoer en de toevoer- en afvoerventielen.
+Symbolen per type: op **Vloerverwarming** de collector; op **CV** de CV-ketel, warmtepomp binnenunit en buitenunit, buffervat, boiler sanitair warm water, radiator, convector en ventiloconvector; op **Sanitair** tappunten koud / warm water, watermeter en warmwaterboiler; op **Afvoer** afvoerpunt en vloerputje; op **Ventilatie** de ventilatie-unit, de verdeelbox (collector), de dak- / geveldoorvoer en de toevoer- en afvoerventielen.
 
 1. Zet een **Collector vloerverwarming** op het plan en vul in zijn eigenschappen het **aantal uitgangen** in. Zijn naam op het plan is de omschrijving of anders VV1, VV2 …
 2. Kies links **Buis tekenen** (groep *Vloerverwarming*) en klik de punten van de buis: van de collector, door de ruimte (bv. als dubbele spiraal of meander) en terug naar de collector. **Dubbelklik**, **Enter** of de **rechtermuisknop** = klaar, **Backspace** = laatste punt terug, **Esc** = stoppen.
