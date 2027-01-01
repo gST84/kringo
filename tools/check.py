@@ -6,7 +6,7 @@
 - no unused imported names
 - the tools of the link with Claude (mcp/) match the drawing commands, and its package is up to date
 """
-import json, os, re, sys
+import base64, hashlib, json, os, re, sys
 
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(root)
@@ -50,6 +50,14 @@ for p, text in src.items():
                 errors.append(f'{p}: {orig} wordt niet geëxporteerd door {target}')
             if len(re.findall(r'\b' + re.escape(local) + r'\b', text)) < 2:
                 errors.append(f'{p}: import {local} wordt niet gebruikt')
+
+# the security policy names the one script that is written in the page itself
+for p in ('gebouw/index.html', 'besturing/index.html'):
+    text = open(p, encoding='utf-8').read()
+    for s in re.findall(r'<script>(.*?)</script>', text, re.S):
+        h = base64.b64encode(hashlib.sha256(s.encode()).digest()).decode()
+        if f"'sha256-{h}'" not in text:
+            errors.append(f"{p}: zet 'sha256-{h}' in de Content-Security-Policy (script in de pagina gewijzigd)")
 
 _v = re.search(r"APP_VERSION = '([\d.]+)'", src.get('src/version.js', ''))
 _s = re.search(r"VERSION = 'kringo-([\d.]+)'", open('sw.js', encoding='utf-8').read())

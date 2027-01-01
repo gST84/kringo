@@ -138,7 +138,7 @@ export async function aiDialog(link) {
         h('li', null, t('Open het bestand met de Claude-app op deze computer en kies Installeren.')),
         h('li', null, t('Klik hieronder op Koppelen. Vraagt de browser toegang tot andere apps op dit apparaat, kies dan Toestaan.'))),
       h('p', null, h('a', { href: MANUAL_URL + '#l-tekenen-met-claude', target: '_blank', rel: 'noopener' }, 'Meer uitleg en Claude Code')),
-      h('p', { class: 'hint' }, t('Wat Claude leest van je project (namen, maten, afbeeldingen van het plan) gaat naar Claude, net als wat je er zelf typt. Zonder koppeling verlaat er niets je browser.'))),
+      h('p', { class: 'hint' }, t('Wat Claude leest van je project (namen, maten, afbeeldingen van het plan) gaat naar Claude, net als wat je er zelf typt. Zonder koppeling of chat verlaat er niets je browser.'))),
     buttons: [{ label: 'Sluiten', value: undefined }, link.on ? { label: 'Ontkoppelen', value: 'stop' } : { label: 'Koppelen', value: 'start', primary: true }],
     bind: (c) => { close = c; },
     onButton: (v) => { if (v === 'start') { starting = true; link.start(); return false; } return true; },
