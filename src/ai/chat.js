@@ -64,6 +64,7 @@ class Chat {
     document.body.classList.toggle('show-chat', on);
     this.btn.classList.toggle('active', on);
     window.dispatchEvent(new Event('resize'));
+    if (this.app.mode === 'schematic') this.app.editor.refit();
   }
 
   show(view) {
