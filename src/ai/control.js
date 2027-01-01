@@ -11,6 +11,7 @@ import { createProject } from '../ui/project.js';
 import { setSheet } from '../ui/panels.js';
 import { clone, r2, uid } from '../util.js';
 import { changeProject, fail, listOf, num, oneOf, point, positive, result, undo, viewSheet } from './common.js';
+import { importSymbols, openProject } from './files.js';
 import { routeWire } from './route.js';
 
 const GRID = 5;
@@ -660,6 +661,10 @@ export const COMMANDS = {
   },
 
   view: (app, a) => viewSheet(app, pageIndex(app, a.page)),
+
+  open_project: (app, a) => openProject(app, a, projectInfo),
+
+  import_symbols: (app, a) => importSymbols(app, a),
 
   undo: (app, a) => undo(app, a),
 };

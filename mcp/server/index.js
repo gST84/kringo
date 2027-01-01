@@ -5,11 +5,14 @@
 // project and posts the answer (/result). Nothing leaves the computer here; what the tools return goes to
 // the model the user is talking to.
 'use strict';
+const fs = require('fs/promises');
 const http = require('http');
+const os = require('os');
+const path = require('path');
 const { randomUUID } = require('crypto');
 const { TOOLS, INSTRUCTIONS, forApp } = require('./tools.js');
 
-const VERSION = '0.2.0';
+const VERSION = '0.3.0';
 const INFO = { name: 'kringo', title: 'Kringo', version: VERSION };
 /** Several programs (the Claude app, Claude Code) can each run a link; the page looks at all these ports. */
 const PORTS = [8766, 8767, 8768, 8769, 8770];
@@ -127,6 +130,36 @@ function listen(i = 0) {
   server.listen(PORTS[i], '127.0.0.1', () => { port = PORTS[i]; server.removeAllListeners('error'); server.on('error', (e) => log(e.message)); log(`listening on port ${port}`); });
 }
 
+// ---------- files ----------
+
+/** Tools that open a file: this program reads it, because the page cannot reach the disk. */
+const FILE_TOOLS = { open_project: ['.kringo', '.qet'], import_symbols: ['.ksym', '.json'] };
+const MAX_FILE = 32 * 1024 * 1024;
+
+/** {path} → {name, content} for the page. Only the kinds of file that the tool is for. */
+async function readFile(tool, given) {
+  const types = FILE_TOOLS[tool];
+  const fits = (p) => types.includes(path.extname(p).toLowerCase());
+  let file = typeof given === 'string' ? given.trim() : '';
+  if (/^~[\\/]/.test(file)) file = path.join(os.homedir(), file.slice(2));
+  if (!path.isAbsolute(file)) throw new Error('Give the full path of the file.');
+  // a path to another computer (\\server\share) would make Windows sign in to that server
+  if (process.platform === 'win32' && /^[\\/]{2}/.test(file)) throw new Error('Network paths are not supported. Ask the user to copy the file to this computer, or to use a drive letter.');
+  if (!fits(file)) throw new Error(`Only ${types.join(' and ')} files can be opened with ${tool}.`);
+  try {
+    const real = await fs.realpath(file); // a link may point to another kind of file
+    if (!fits(real)) throw new Error(`Only ${types.join(' and ')} files can be opened with ${tool}.`);
+    const st = await fs.stat(real);
+    if (!st.isFile()) throw new Error(`${file} is not a file.`);
+    if (st.size > MAX_FILE) throw new Error(`${file} is larger than ${MAX_FILE / 1024 / 1024} MB.`);
+    return { name: path.basename(file), content: (await fs.readFile(real, 'utf8')).replace(/^\uFEFF/, '') };
+  } catch (e) {
+    if (e.code === 'ENOENT') throw new Error(`There is no file ${file}.`);
+    if (e.code === 'EACCES' || e.code === 'EPERM') throw new Error(`No permission to read ${file}. On a Mac the user may have to allow the Claude app access to this folder (System Settings > Privacy & Security > Files and Folders).`);
+    throw e;
+  }
+}
+
 // ---------- the model (MCP over stdio) ----------
 // Both generations of the protocol: with the 'initialize' handshake (up to 2025-11-25) and without it
 // (from 2026-07-28: 'server/discover', the version in _meta of every request, resultType in every result).
@@ -139,12 +172,13 @@ const rpcError = (code, message, data) => Object.assign(new Error(message), { co
 async function callTool(params) {
   if (!TOOLS.some((t) => t.name === params?.name)) throw rpcError(-32602, `Unknown tool: ${params?.name}`);
   try {
-    const r = await runInPage(params.name, params.arguments || {});
+    const args = params.arguments || {};
+    const r = await runInPage(params.name, Object.hasOwn(FILE_TOOLS, params.name) ? await readFile(params.name, args.path) : args);
     const { image, ...rest } = r || {};
     const content = [{ type: 'text', text: JSON.stringify(rest) }];
     if (image) content.push({ type: 'image', data: image, mimeType: 'image/png' });
     // here and not in INSTRUCTIONS: only now is it known which app is open, and programs cut long instructions off
-    if (params.name === 'get_project') content.push({ type: 'text', text: forApp(rest.floors ? 'building' : 'schematic').instructions });
+    if (['get_project', 'open_project'].includes(params.name)) content.push({ type: 'text', text: forApp(rest.floors ? 'building' : 'schematic').instructions });
     return { content };
   } catch (e) {
     return { content: [{ type: 'text', text: e.message }], isError: true };

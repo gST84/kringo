@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "kringo",
   "display_name": "Kringo",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Laat Claude tekenen in Kringo: plattegronden en eendraadschema's in Kringo Gebouw, stuurkastschema's in Kringo Besturing.",
   "long_description": "Claude tekent rechtstreeks in het project dat open staat in Kringo Gebouw of Kringo Besturing. Open Kringo in Chrome of Edge, klik op **Claude koppelen** en vraag in Claude wat er getekend moet worden. Elke stap kan je in Kringo ongedaan maken.",
   "author": { "name": "gST84", "url": "https://github.com/gST84/kringo" },

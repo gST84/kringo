@@ -182,12 +182,21 @@ export async function importProjectFile(app) {
   if (f) await openProjectFile(app, f);
 }
 
+/** Project in a .kringo / .elecad file, or made from a QElectroTech .qet file (then with a `report`). */
+export function readProjectFile(name, text) {
+  if (/\.qet$/i.test(name)) return importQet(text, name);
+  const p = JSON.parse(text);
+  if ((p?.format !== FORMAT && !LEGACY_FORMATS.includes(p?.format)) || !Array.isArray(p.pages)) throw new Error('Geen Kringo-projectbestand.');
+  p.format = FORMAT;
+  return { project: p };
+}
+
 /** Opens a .kringo / .elecad project or imports a QElectroTech .qet file. */
 export async function openProjectFile(app, f) {
   try {
-    if (/\.qet$/i.test(f.name)) {
-      const { project, report } = importQet(await f.text(), f.name);
-      app.setProject(project);
+    const { project: p, report } = readProjectFile(f.name, await f.text());
+    if (report) {
+      app.setProject(p);
       await app.save();
       alertDlg('QElectroTech geïmporteerd',
         t('{pages} pagina\'s, {comps} symbolen, {wires} draden', report) +
@@ -195,9 +204,6 @@ export async function openProjectFile(app, f) {
         (report.skipped ? t(', {n} elementen overgeslagen', { n: report.skipped }) : '') + '.');
       return;
     }
-    const p = JSON.parse(await f.text());
-    if ((p.format !== FORMAT && !LEGACY_FORMATS.includes(p.format)) || !Array.isArray(p.pages)) throw new Error('Geen Kringo-projectbestand.');
-    p.format = FORMAT;
     const existing = await loadProject(p.id);
     if (existing && !(await confirmDlg('Project bestaat al', t('"{name}" staat al in deze browser. Overschrijven met het bestand? (Annuleren = als kopie openen)', { name: existing.name }), 'Overschrijven'))) {
       p.id = uid('prj');

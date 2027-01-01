@@ -16,6 +16,7 @@ import { guessPreset, newRoom, presetInfl, presetOf, roomArea, roomPolygon } fro
 import { checkCircuits } from '../building/rules.js';
 import { createProject } from '../ui/project.js';
 import { changeProject, crop, fail, listOf, num, oneOf, point, positive, result, toPng, undo, viewSheet } from './common.js';
+import { importSymbols, openProject } from './files.js';
 
 const optNum = (v, name) => (v === undefined ? undefined : num(v, name));
 const same = (a, b, tol = 0.5) => Math.abs(a[0] - b[0]) <= tol && Math.abs(a[1] - b[1]) <= tol;
@@ -661,6 +662,10 @@ export const COMMANDS = {
     const box = drawingBox(p.building, f);
     return { title: `${f.name} – ${layer ? disc : 'floor plan'}`, image: await toPng(crop(standalonePlanSvg(p, i, app.lib, layer), box), box) };
   },
+
+  open_project: (app, a) => openProject(app, a, projectInfo),
+
+  import_symbols: (app, a) => importSymbols(app, a),
 
   undo: (app, a) => undo(app, a),
 };

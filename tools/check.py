@@ -70,8 +70,8 @@ def _names(part):
     return set(re.findall(r"^  tool\('(\w+)'", _text.split(f'const {part} = [')[1].split('\n];')[0], re.M))
 for _part, _file in (('HOUSE', 'src/ai/commands.js'), ('CONTROL', 'src/ai/control.js')):
     _cmds = set(re.findall(r'^  (?:async )?(\w+)(?:\(app|: \(app)', src[_file].split('export const COMMANDS = {')[1].split('\n};')[0], re.M))
-    for n in sorted((_names('BOTH') | _names(_part)) ^ _cmds):
-        errors.append(f'{n}: staat niet in zowel mcp/server/tools.js (BOTH, {_part}) als COMMANDS ({_file})')
+    for n in sorted((_names('BOTH') | _names('FILES') | _names(_part)) ^ _cmds):
+        errors.append(f'{n}: staat niet in zowel mcp/server/tools.js (BOTH, FILES, {_part}) als COMMANDS ({_file})')
 if json.load(open('mcp/manifest.json', encoding='utf-8'))['version'] != re.search(r"VERSION = '([\d.]+)'", open('mcp/server/index.js', encoding='utf-8').read()).group(1):
     errors.append('mcp/manifest.json version en mcp/server/index.js VERSION verschillen')
 sys.path.insert(0, 'tools')
