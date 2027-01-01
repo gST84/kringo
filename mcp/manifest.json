@@ -1,0 +1,18 @@
+{
+  "manifest_version": "0.3",
+  "name": "kringo",
+  "display_name": "Kringo",
+  "version": "0.1.0",
+  "description": "Laat Claude tekenen in Kringo Gebouw: plattegronden, elektriciteit en het eendraadschema.",
+  "long_description": "Claude tekent rechtstreeks in het project dat open staat in Kringo Gebouw. Open Kringo in Chrome of Edge, klik op **Claude koppelen** en vraag in Claude wat er getekend moet worden. Elke stap kan je in Kringo ongedaan maken.",
+  "author": { "name": "gST84", "url": "https://github.com/gST84/kringo" },
+  "homepage": "https://gst84.github.io/kringo/",
+  "documentation": "https://github.com/gST84/kringo/blob/main/docs/HANDLEIDING.md",
+  "icon": "icon.png",
+  "server": {
+    "type": "node",
+    "entry_point": "server/index.js",
+    "mcp_config": { "command": "node", "args": ["${__dirname}/server/index.js"], "env": {} }
+  },
+  "compatibility": { "platforms": ["darwin", "win32", "linux"], "runtimes": { "node": ">=18.0.0" } }
+}

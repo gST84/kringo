@@ -4,6 +4,7 @@ import { AREI } from '../building/arei.js';
 import { PlanEditor } from '../building/editor.js';
 import { buildingLeftPanel, buildingProps, cablesDialog, circuitOptions, circuitsDialog, domoticsDialog, generateDialog, heatingDialog, influencesDialog, ventDialog } from '../building/panels.js';
 import { heatLossDialog } from '../building/heatui.js';
+import { aiButton } from '../ai/link.js';
 import { HVAC } from '../building/hvac.js';
 import { DISCS, planTitle, plansOf, FURNITURE } from '../building/model.js';
 import { guessPreset, newRoom, presetInfl, presetOf, syncPresets } from '../building/rooms.js';
@@ -11,6 +12,9 @@ import { toast } from '../ui/dialogs.js';
 import { t } from '../i18n.js';
 
 import { cursorIcon, h, ROOT, uid } from '../util.js';
+
+/** Link with Claude (src/ai/link.js). */
+let ai = null;
 
 /** Toolbar buttons that only belong on one kind of plan (shown / hidden in syncLayer). */
 const menuBtns = {};
@@ -49,6 +53,7 @@ boot({
     (menuBtns.heating = btn('Vloerverwarming', 'Vloerverwarming genereren voor de verdieping; kringen per collector met hun lengte', () => heatingDialog(app))),
     (menuBtns.heatloss = btn('Warmteverlies', 'Warmteverlies per ruimte (opbouw van muren, ramen, vloeren en daken) en het vermogen van de warmtepomp', () => heatLossDialog(app))),
     (menuBtns.eendraad = btn('Eendraadschema', 'Eendraadschema genereren uit de plattegronden', () => generateDialog(app))),
+    (ai = aiButton(app)).btn,
   ],
   // floor plans and single-line sheets in one list, grouped
   // (both in the sheet toolbar and in the floor plan toolbar)
@@ -222,6 +227,6 @@ boot({
       const v = await prompt('Naam van de ruimte', t.text);
       if (v !== null) app.mutate(() => { t.text = v; });
     });
-    return { props: () => buildingProps(app, plan), started: () => plan.setTool('select') };
+    return { props: () => buildingProps(app, plan), started: () => { plan.setTool('select'); ai?.link.resume(); } };
   },
 });

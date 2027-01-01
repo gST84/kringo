@@ -10,6 +10,7 @@ import { heatCfg, nearestCollector, nextLoopName, PIPE_COLORS, roomGrid } from '
 import { floorHasCons, consLabel, restoreWalls, snapWalls, solveWalls, wallTopology } from './constraints.js';
 import { dropZeroWalls, floorPassMedia, FURNITURE, isFloorPass, isFurniture, linkGroup, nearestWall, nextNumber, planMedia, projectOnWall, rotateStair, setGroupCircuit, symDisc, wallFrame, wallGeom } from './model.js';
 import { SOCKET_DEFAULTS } from './arei.js';
+import { wallPlacement } from './place.js';
 import { DUCT_DEFAULT, DUCT_KINDS, ductTargets } from './ducts.js';
 import { attachTouch } from '../touch.js';
 import { contextMenu, keyHint } from '../ui/contextMenu.js';
@@ -551,16 +552,8 @@ export class PlanEditor {
     const rot = this.placing?.rot || 0;
     const q = this.snapPoint(p, { altKey: e?.altKey });
     if (!def.wall || e?.altKey) return { x: q[0], y: q[1], rot };
-    const nw = nearestWall(this.floor, p[0], p[1], 60);
-    if (!nw) return { x: q[0], y: q[1], rot };
-    const g = this.b.grid || 5;
-    const t = Math.max(0, Math.min(nw.len, snap(nw.t, g)));
-    const at = wallGeom(nw.wall).at(t);
-    const side = nw.d >= 0 ? 1 : -1;
-    const nn = [at.n[0] * side, at.n[1] * side]; // wall → symbol
-    const off = (nw.wall.t || 20) / 2 + 3 / this.k; // symbol centre 3 mm (paper) in front of the wall face
-    const ang = (Math.atan2(nn[0], -nn[1]) * 180) / Math.PI;
-    return { x: r2(at.x + nn[0] * off), y: r2(at.y + nn[1] * off), rot: Math.round(((ang % 360) + 360) % 360) };
+    const pl = wallPlacement(this.b, this.floor, p);
+    return pl ? { x: pl.x, y: pl.y, rot: pl.rot } : { x: q[0], y: q[1], rot };
   }
 
   typedPoint() {

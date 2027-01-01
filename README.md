@@ -16,6 +16,7 @@ Geen installatie en geen build-stap: plain JavaScript (ES-modules) + SVG.
 | `src/apps/gebouw.js`, `src/apps/besturing.js` | wat elke app toevoegt: eigen symbolen, menu's, werkbalk, panelen, demo |
 | `src/shell.js` | gedeelde schil: bovenbalk, schema-editor, panelen, opstarten |
 | `src/building/` | enkel Gebouw (plattegronden, AREI, eendraadschema, kabels) |
+| `src/ai/`, `mcp/` | enkel Gebouw: tekenen met Claude – de tekenopdrachten in de app en het programma (MCP-server) dat ze doorgeeft; `mcp/kringo.mcpb` is het installatiebestand, gemaakt met `tools/pack_mcpb.py` |
 | `src/fluid/`, `src/cooling/`, `src/sim/`, `src/demo.js` | enkel Besturing (pneumatica / hydraulica, koeling, simulatie, demo) |
 | overige `src/` | gedeeld (schema's, symbolen, dialogen, opslag, afdrukken, vertalingen) |
 
@@ -75,6 +76,7 @@ Elke app maakt zijn eigen soort project:
 - **PV / DC**: type, serienummer, vermogen en capaciteit van omvormer, panelen, MPPT en batterij, en de kabels ertussen komen in het eendraadschema.
 - **Eendraadschema** per verdeelbord in de Belgische opbouw: hoofdrail onderaan met voeding (kWh-meter, kabel, algemene differentieel) en aarding met meetklem; elke differentieel 30 mA op de hoofdrail met een eigen rail; per kring de automaat (kader "3000", "2P - C 20A"), kabel ("VOB Eca 3G2,5²") en genummerde aftakkingen: schakelaars op de lijn gevolgd door de gekoppelde lichtpunten (×n), stopcontactdozen, toestellen, domotica-relais, en PV-installaties met DC-busbar (één rij per DC-toestel, kabel boven de lijn, gegevens onder het symbool). Wordt gegenereerd als bladen in het gebouwproject (onder *Bladen*), achteraf aan te passen of zelf te tekenen met de map *AREI/Eendraad*.
 - Symbolen draaien in stappen van 15° met de draaiknop in het eigenschappenpaneel.
+- **Tekenen met Claude**: koppel de Claude-app en laat Claude muren, ruimtes, symbolen, kringen en het eendraadschema tekenen in je open project ([handleiding](docs/HANDLEIDING.md#l-tekenen-met-claude)).
 - Plattegronden afdrukken / PDF of als SVG.
 
 ## Stuurkast
