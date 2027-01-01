@@ -4,8 +4,9 @@
 - every file under src/ is listed in the service worker's offline list (sw.js) and vice versa
 - every relative import points to an existing file that exports the imported names
 - no unused imported names
+- the tools of the link with Claude (mcp/) match the drawing commands, and its package is up to date
 """
-import os, re, sys
+import json, os, re, sys
 
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(root)
@@ -54,6 +55,19 @@ _v = re.search(r"APP_VERSION = '([\d.]+)'", src.get('src/version.js', ''))
 _s = re.search(r"VERSION = 'kringo-([\d.]+)'", open('sw.js', encoding='utf-8').read())
 if not _v or not _s or _v.group(1) != _s.group(1):
     errors.append('src/version.js APP_VERSION en sw.js VERSION verschillen')
+
+# link with Claude: same tools on both sides, same version everywhere, package up to date
+_tools = set(re.findall(r"^  tool\('(\w+)'", open('mcp/server/tools.js', encoding='utf-8').read(), re.M))
+_cmds = set(re.findall(r'^  (?:async )?(\w+)(?:\(app|: \(app)', src['src/ai/commands.js'].split('export const COMMANDS = {')[1].split('\n};')[0], re.M))
+for n in sorted(_tools ^ _cmds):
+    errors.append(f'{n}: staat niet in zowel mcp/server/tools.js als COMMANDS (src/ai/commands.js)')
+if json.load(open('mcp/manifest.json', encoding='utf-8'))['version'] != re.search(r"VERSION = '([\d.]+)'", open('mcp/server/index.js', encoding='utf-8').read()).group(1):
+    errors.append('mcp/manifest.json version en mcp/server/index.js VERSION verschillen')
+sys.path.insert(0, 'tools')
+sys.dont_write_bytecode = True
+import pack_mcpb
+if not os.path.exists(pack_mcpb.OUT) or open(pack_mcpb.OUT, 'rb').read() != pack_mcpb.package():
+    errors.append('mcp/kringo.mcpb is verouderd: python3 tools/pack_mcpb.py')
 
 if errors:
     print('\n'.join(errors))

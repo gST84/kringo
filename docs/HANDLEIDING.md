@@ -24,6 +24,7 @@ Kringo tekent elektrische installaties in de browser, met twee apps: **🏠 Krin
    - [J. Ventilatiedebieten](#j-ventilatiedebieten)
    - [J2. Ventilatieleidingen](#j2-ventilatieleidingen)
    - [K. Warmteverlies en warmtepomp](#k-warmteverlies-en-warmtepomp)
+   - [L. Tekenen met Claude](#l-tekenen-met-claude)
 7. [Besturing: stuurkast](#7-besturing-stuurkast)
 8. [Besturing: hydraulica en pneumatica](#8-besturing-hydraulica-en-pneumatica)
 9. [Besturing: koelcircuits van machines](#9-besturing-koelcircuits-van-machines)
@@ -395,6 +396,38 @@ Kringo berekent het warmteverlies per ruimte (vereenvoudigd volgens **NBN EN 128
 10. **CSV exporteren** geeft alle elementen per ruimte voor Excel.
 
 Dit is een vereenvoudigde berekening voor een eerste keuze; laat de definitieve dimensionering nakijken door een studiebureau of installateur.
+
+### L. Tekenen met Claude
+
+Claude kan rechtstreeks in je open project tekenen. Je vraagt in Claude wat je wilt, en je ziet het in Kringo Gebouw verschijnen.
+
+**Eenmalig installeren** (Mac of Windows, met Chrome of Edge en de Claude-app)
+
+1. Klik in Kringo Gebouw bovenaan op **Claude koppelen** en download **kringo.mcpb**.
+2. Open dat bestand met de Claude-app (of sleep het naar *Instellingen › Extensies*) en kies **Installeren**.
+3. Klik in Kringo op **Koppelen**. De browser vraagt of Kringo andere apps op dit apparaat mag bereiken: kies **Toestaan**. Het bolletje in de knop wordt groen.
+
+**Tekenen**
+
+Vraag bijvoorbeeld in Claude:
+
+> Start in Kringo een nieuw project. Teken een woning van 9 op 6 meter binnenwerks, met een living, een keuken en een badkamer. Zet in de living vier stopcontacten en twee lampen met een wisselschakeling, en maak het eendraadschema.
+
+- Claude kan muren, deuren, ramen, ruimtes, trappen, meubels, maatlijnen, symbolen, kringen, differentiëlen en koppelingen tekenen, wijzigen en verwijderen, de AREI-controle opvragen en het eendraadschema genereren.
+- Elke stap is één keer **↶ Ongedaan maken**.
+- Zolang er in Kringo een venster open staat, tekent Claude niet.
+- Domotica, ventilatieleidingen, vloerverwarming en warmteverlies stel je voorlopig zelf in. Kringo Besturing kan nog niet gekoppeld worden.
+- Kijk het resultaat altijd na. De AREI-controle in Kringo is een basiscontrole en vervangt geen keuring.
+
+De koppeling loopt tussen de browser en de Claude-app op je eigen computer. Wat Claude van je project leest (namen, maten, afbeeldingen van het plan) gaat naar Claude, net als wat je er typt. Met **Claude koppelen › Ontkoppelen** stop je de koppeling; ze stopt ook als je het tabblad sluit.
+
+**Werkt het niet?**
+
+- *Wachten op Claude op deze computer …*: staat de Claude-app open, en is de extensie Kringo daar ingeschakeld?
+- De browser blokkeert de verbinding: klik links van het adres op het icoon van de site-instellingen en sta toegang tot het lokale netwerk of apps op dit apparaat toe.
+- Safari laat de verbinding waarschijnlijk niet toe. Gebruik Chrome of Edge.
+
+**Claude Code**: met de map van Kringo op je computer en Node.js 18 of nieuwer voeg je de koppeling toe met `claude mcp add --scope user kringo -- node /pad/naar/kringo/mcp/server/index.js`.
 
 ## 7. Besturing: stuurkast
 
