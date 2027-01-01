@@ -5,6 +5,7 @@ import { PlanEditor } from '../building/editor.js';
 import { buildingLeftPanel, buildingProps, cablesDialog, circuitOptions, circuitsDialog, domoticsDialog, generateDialog, heatingDialog, influencesDialog, ventDialog } from '../building/panels.js';
 import { heatLossDialog } from '../building/heatui.js';
 import { aiButton } from '../ai/link.js';
+import { chatButton } from '../ai/chat.js';
 import { HVAC } from '../building/hvac.js';
 import { DISCS, planTitle, plansOf, FURNITURE } from '../building/model.js';
 import { guessPreset, newRoom, presetInfl, presetOf, syncPresets } from '../building/rooms.js';
@@ -54,6 +55,7 @@ boot({
     (menuBtns.heatloss = btn('Warmteverlies', 'Warmteverlies per ruimte (opbouw van muren, ramen, vloeren en daken) en het vermogen van de warmtepomp', () => heatLossDialog(app))),
     (menuBtns.eendraad = btn('Eendraadschema', 'Eendraadschema genereren uit de plattegronden', () => generateDialog(app))),
     (ai = aiButton(app)).btn,
+    chatButton(app, ai.link),
   ],
   // floor plans and single-line sheets in one list, grouped
   // (both in the sheet toolbar and in the floor plan toolbar)

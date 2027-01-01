@@ -152,7 +152,7 @@ table{border-collapse:collapse;width:100%}th,td{border:1px solid #999;padding:3p
 @page{size:A4 landscape;margin:10mm}</style></head><body>
 <h1>${esc(l.title)} – ${esc(app.project.name)}</h1><p>${esc(m.company || '')} · ${esc(m.drawer || '')} · ${esc(m.date || '')} · rev. ${esc(m.revision || '')}</p>
 <table><thead><tr>${l.head.map((x) => `<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>
-${l.rows.map((r) => `<tr>${r.cells.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>
-<script>window.onload=()=>window.print()</script></body></html>`);
+${l.rows.map((r) => `<tr>${r.cells.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></body></html>`);
   w.document.close();
+  setTimeout(() => { w.focus(); w.print(); }, 50); // from here: the page's security policy allows no script inside that window
 }

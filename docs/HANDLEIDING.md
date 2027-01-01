@@ -25,6 +25,7 @@ Kringo tekent elektrische installaties in de browser, met twee apps: **🏠 Krin
    - [J2. Ventilatieleidingen](#j2-ventilatieleidingen)
    - [K. Warmteverlies en warmtepomp](#k-warmteverlies-en-warmtepomp)
    - [L. Tekenen met Claude](#l-tekenen-met-claude)
+   - [M. Chat met Claude](#m-chat-met-claude)
 7. [Besturing: stuurkast](#7-besturing-stuurkast)
 8. [Besturing: hydraulica en pneumatica](#8-besturing-hydraulica-en-pneumatica)
 9. [Besturing: koelcircuits van machines](#9-besturing-koelcircuits-van-machines)
@@ -428,6 +429,32 @@ De koppeling loopt tussen de browser en de Claude-app op je eigen computer. Wat 
 - Safari laat de verbinding waarschijnlijk niet toe. Gebruik Chrome of Edge.
 
 **Claude Code**: met de map van Kringo op je computer en Node.js 18 of nieuwer voeg je de koppeling toe met `claude mcp add --scope user kringo -- node /pad/naar/kringo/mcp/server/index.js`.
+
+**ChatGPT**: de ChatGPT-app op je computer kan volgens OpenAI ook lokale MCP-servers gebruiken (*Settings › MCP servers*, type STDIO), met `node` als programma en `/pad/naar/kringo/mcp/server/index.js` als argument. Met Kringo is dat nog niet getest. ChatGPT in de browser kan dit niet.
+
+### M. Chat met Claude
+
+Met **Chat met Claude** (bovenaan in Kringo Gebouw) praat je met Claude in een paneel naast je tekening. Je hoeft niets te installeren, maar je hebt wel een eigen **API-sleutel** nodig.
+
+**Eenmalig instellen**
+
+1. Maak een sleutel in de [Claude Console](https://platform.claude.com/settings/keys). Dat is een apart account met eigen facturatie, los van een abonnement op de Claude-app.
+2. Zet er tegoed op en stel een maandlimiet in, zodat de kosten nooit uit de hand lopen. Maak liefst een aparte sleutel voor Kringo; die kun je in de Console altijd intrekken.
+3. Plak de sleutel in Kringo en kies een model. Met ⚙ pas je dat later aan.
+
+**Gebruiken**
+
+- Typ wat je wilt en druk op **Enter** (Shift + Enter = nieuwe regel). Claude gebruikt dezelfde tekenopdrachten als bij [Tekenen met Claude](#l-tekenen-met-claude); je ziet elke stap in het paneel en in de tekening, en elke stap is één keer **↶ Ongedaan maken**.
+- **Stop** onderbreekt Claude. Wat al getekend is, blijft staan.
+- Zolang er in Kringo een venster open staat, tekent Claude niet.
+- Onderaan staat ongeveer wat het gesprek al gekost heeft; de juiste bedragen staan in de Claude Console. Een lang gesprek kost per vraag meer: begin voor iets nieuws met **Nieuw gesprek**.
+- Het gesprek wordt niet bewaard. Herlaad je de pagina, dan is het weg; je tekening blijft.
+- Kijk het resultaat altijd na. Claude kan fouten maken, en de AREI-controle in Kringo vervangt geen keuring.
+
+**Je sleutel en je gegevens**
+
+- De sleutel staat leesbaar in de opslag van deze browser en gaat enkel naar Anthropic, nooit naar Kringo. Wie deze computer en browser kan gebruiken, kan hem dus ook gebruiken. Zet op een gedeelde computer **Onthouden in deze browser** uit: dan verdwijnt de sleutel als je het tabblad sluit. Met **Sleutel wissen** haal je hem weg.
+- Wat je typt en wat Claude van je project leest (namen, maten, afbeeldingen van het plan) gaat naar Anthropic en valt onder hun voorwaarden. Open je de chat niet, dan wordt er niets verstuurd.
 
 ## 7. Besturing: stuurkast
 
