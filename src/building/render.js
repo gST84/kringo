@@ -588,8 +588,12 @@ function labelBlock(parts, x, y) {
 /** Symbol kinds drawn smaller on the floor plans, and how much. */
 const PLAN_SMALL = new Set(['socket', 'light']);
 const PLAN_SMALL_SCALE = 0.8;
-/** Extra transform for those kinds: a wall symbol keeps touching the wall (its wall side is 3 mm below the centre). */
+/**
+ * Extra transform for those kinds: a wall symbol keeps touching the wall (its wall side is 3 mm below the centre).
+ * A deeper symbol (`back`: mm from its centre to its wall side) moves forward, out of the wall.
+ */
 export function planShrink(def) {
+  if (def?.back) return ` translate(0 ${r2(3 - def.back)})`;
   if (!PLAN_SMALL.has(def?.kind)) return '';
   const f = PLAN_SMALL_SCALE;
   return def.wall ? ` translate(0 ${r2(3 * (1 - f))}) scale(${f})` : ` scale(${f})`;
@@ -600,8 +604,10 @@ function symbolSvg(sym, def, k, building, sel, opts) {
   if (def.strip && sym.pts?.length >= 2) return stripSvg(sym, k, building, sel, opts);
   const inv = 1 / k;
   const geom = geometry(def, sym);
+  const rot = (((sym.rot || 0) % 360) + 360) % 360;
+  const flip = def.upright && rot > 90 && rot < 270; // no letters upside down against the far wall
   let shapes = '';
-  for (const g of geom.graphics || []) shapes += g.t === 'text' ? textSvg(g.x, g.y, g.text, g.size, g.anchor) : shapeSvg(g);
+  for (const g of geom.graphics || []) shapes += g.t === 'text' ? textSvg(g.x, g.y, g.text, g.size, g.anchor, 'tx', flip ? ` transform="rotate(180 ${g.x} ${g.y})"` : '') : shapeSvg(g);
   let s = `<g class="psym${sel ? ' sel' : ''}" data-k="A:${sym.id}" transform="translate(${r2(sym.x)} ${r2(sym.y)}) scale(${inv})">`;
   const c = building.circuits.find((x) => x.id === sym.circuit);
   const label = c ? `${c.name}${sym.n ?? ''}` : '';
@@ -609,7 +615,7 @@ function symbolSvg(sym, def, k, building, sel, opts) {
   if (label) parts.push([label, traceColor(building, sym.circuit)]);
   const dom = domAddress(building, sym);
   if (dom) parts.push([dom, '#7c3aed']);
-  s += labelBlock(parts, 3.4, -3.4);
+  s += labelBlock(parts, def.labelX ?? 3.4, -3.4); // labelX: for a wide symbol
   // the symbol on top of its label box
   // sockets and lights a bit smaller on the floor plans (80 %); a wall symbol keeps touching the wall
   // (its wall side is 3 mm below the centre), a ceiling light shrinks around its centre

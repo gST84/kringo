@@ -4,7 +4,9 @@ import { boardOf, circuitSymbols, treeAncestors } from './model.js';
 
 /** Maximum breaker rating per copper section (mm²) for household circuits. */
 export const MAX_IN = { 1.5: 16, 2.5: 20, 4: 25, 6: 32, 10: 40, 16: 63 };
-const DEDICATED = new Set(['washer', 'dryer', 'dishwasher', 'hob', 'oven', 'boiler', 'heatpump', 'ev', 'hood', 'cooker', 'freezer', 'heater', 'heater-acc', 'heater-fan', 'boiler-acc']);
+const DEDICATED = new Set(['washer', 'dryer', 'dishwasher', 'hob', 'oven', 'boiler', 'heatpump', 'ev', 'hood', 'cooker', 'freezer', 'heater', 'heater-acc', 'heater-fan', 'boiler-acc', 'hvac/hp-indoor', 'hvac/hp-outdoor', 'hvac/dhw-tank']);
+/** The two units of a heat pump may share a circuit. */
+const isHeatPump = (x) => x.def?.hvac === 'heatpump';
 
 export function checkCircuits(building, lib) {
   const out = [];
@@ -20,7 +22,7 @@ export function checkCircuits(building, lib) {
     if (sockets && c.section < 2.5) warn(c, t('Kringen met stopcontacten: min. 2,5 mm².'), 'error');
     if (sockets && c.In > 20) warn(c, t('Kringen met stopcontacten: automaat max. 20 A.'), 'error');
     const dedicated = syms.filter((x) => DEDICATED.has(String(x.s.sym).replace('arei/', '')));
-    if (dedicated.length && syms.length > 1) warn(c, t('{name}: hoort op een aparte kring.', { name: t(dedicated[0].def.name) }));
+    if (dedicated.length && syms.length > 1 && !syms.every(isHeatPump)) warn(c, t('{name}: hoort op een aparte kring.', { name: t(dedicated[0].def.name) }));
     const board = boardOf(building, c.id);
     const has30 = treeAncestors(building, c.id).some((a) => (a.type === 'rcd' && a.node.sens <= 30) || (a.type === 'board' && a.node.main?.rcd > 0 && a.node.main.rcd <= 30));
     if (!board) warn(c, t('Niet aangesloten op een verdeelbord.'), 'error');
@@ -31,7 +33,7 @@ export function checkCircuits(building, lib) {
   let loose = 0;
   for (const f of building.floors) for (const s of f.symbols) {
     const d = lib.get(s.sym);
-    if (!s.circuit && d && !['switch', 'push', 'dom-in', 'board'].includes(d.kind)) loose++;
+    if (!s.circuit && d && !['switch', 'push', 'dom-in', 'board', 'hvac'].includes(d.kind)) loose++;
   }
   if (loose) warn(null, t('{n} symbool/symbolen zonder kring.', { n: loose }), 'info');
   return out;
